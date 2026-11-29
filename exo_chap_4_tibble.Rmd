@@ -335,14 +335,16 @@ plot_top_n  = function(n_top,year){
     ungroup() %>% 
     slice(1:n_top)
 
-  countries_top %>% 
+  table = countries_top %>% 
     kbl(caption = "Top 25 most active countries in coronavirus research  (2001-2021)") %>%
     kable_classic(full_width = F, html_font = "Cambria")
   
-  countries_pub %>% 
+  graph = countries_pub %>% 
     filter(country %in% as.matrix(countries_top$country) & year_pub >= year) %>% 
-    plot_ly(x = ~year_pub, y = ~n, color = ~country) %>% 
+    plot_ly(x = ~year_pub, y = ~n, color = ~country, type = 'bar') %>% 
     layout(yaxis = list(title = 'Count',type = 'log'), barmode = 'stack')
+  # only the returned value is knitted: return the table and the plot together
+  htmltools::tagList(htmltools::HTML(table), graph)
 }
 
 plot_top_n(10,2001)
