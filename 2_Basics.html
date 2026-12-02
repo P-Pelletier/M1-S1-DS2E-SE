@@ -2169,7 +2169,7 @@ while total &lt; 1:
     total += rnd
   
 total
-## 1.3898210072370114</code></pre>
+## 1.6765786916003127</code></pre>
 </div>
 </div>
 <div class="col-md-6">
@@ -2199,7 +2199,7 @@ while(total &lt; 1){
 }
   
 total
-## [1] 1.352399</code></pre>
+## [1] 1.312173</code></pre>
 </div>
 </div>
 </div>
@@ -2265,7 +2265,7 @@ for val in lst:
   if val &gt; 2:
     results.append(val)
 time.time()-t
-## 0.0019822120666503906
+## 0.002019166946411133
 
 results
 ## [3, 4]
@@ -2274,7 +2274,7 @@ t = time.time()
 # this loop their will produce the same output than a using List comprehension.
 results = [val for val in lst if val&gt;2]
 time.time()-t
-## 0.0014929771423339844
+## 0.0012998580932617188
 
 results
 ## [3, 4]</code></pre>
@@ -2292,7 +2292,7 @@ for val in st:
   if val &gt; 2:
     results.add(val)
 time.time()-t
-## 0.0021660327911376953
+## 0.0019278526306152344
 
 results
 ## {3, 4}
@@ -2302,7 +2302,7 @@ t = time.time()
 # this loop their will produce the same output than a using Set comprehension.
 results = {val for val in st if val&gt;2}
 time.time()-t
-## 0.001322031021118164
+## 0.0015130043029785156
 
 results
 ## {3, 4}</code></pre>
@@ -2320,7 +2320,7 @@ for val in dct:
   if dct[val] &gt; 2:
     results.update({str(val): dct[val]})
 time.time()-t
-## 0.0018351078033447266
+## 0.0018389225006103516
 
 results
 ## {&#39;c&#39;: 3, &#39;d&#39;: 4}
@@ -2329,7 +2329,7 @@ t = time.time()
 # this loop their will produce the same output than a using Dict comprehension.
 results = {str(val): dct[val] for val in dct if dct[val]&gt;2}
 time.time()-t
-## 0.0012192726135253906
+## 0.001277923583984375
 
 results
 ## {&#39;c&#39;: 3, &#39;d&#39;: 4}</code></pre>
@@ -2408,7 +2408,7 @@ t = time.time()
 clean_sum(seq = seq)
 ## 1560
 time.time() - t
-## 0.0014231204986572266
+## 0.0013797283172607422
 
 
 def clean_sum2(seq):
@@ -2419,7 +2419,7 @@ t = time.time()
 clean_sum2(seq = seq)
 ## 1560
 time.time() - t
-## 0.0012829303741455078</code></pre>
+## 0.0012507438659667969</code></pre>
 </div>
 </div>
 <div class="col-md-6">
@@ -2442,7 +2442,7 @@ t = Sys.time()
 clean_sum(seq = seq)
 ## [1] 1560
 Sys.time() - t
-## Time difference of 0.001338959 secs
+## Time difference of 0.001587868 secs
 
 
 
@@ -2455,7 +2455,7 @@ t &lt;- Sys.time()
 clean_sum(seq = seq)
 ## [1] 1560
 Sys.time() - t
-## Time difference of 0.0003578663 secs</code></pre>
+## Time difference of 0.0003769398 secs</code></pre>
 </div>
 </div>
 </div>
