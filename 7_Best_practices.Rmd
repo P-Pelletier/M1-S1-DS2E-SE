@@ -603,8 +603,3 @@ A repository is usually used to organize a single project. Repositories can cont
 ![](examples/img_gh/gh_21.JPG)
 
 
-
-# Exercise
-
-Clone this repository and follow the instructions: https://github.com/master-ds2e/exam-schedules
-
