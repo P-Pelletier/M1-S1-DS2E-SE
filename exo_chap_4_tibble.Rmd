@@ -23,7 +23,7 @@ library(reticulate)
 ```
 
 
-<a href="5_Data_Analysis_R.html">Go back to chapter 4</a> 
+<a href="5_Data_Analysis_R.html">Go back to chapter 4</a>
 
 # Import datasets
 
@@ -99,16 +99,16 @@ Create a new variable with the number of authors for each paper
 # R dplyr
 
 tic()
-final_table = final_table %>% 
+final_table = final_table %>%
   rowwise() %>%
-  mutate(nb_aut = dim(str_match_all(authors, '<AUTHOR>')[[1]])[1]) 
+  mutate(nb_aut = dim(str_match_all(authors, '<AUTHOR>')[[1]])[1])
 toc()
 
-final_table = final_table %>% 
+final_table = final_table %>%
   filter(nb_aut > 0)
 
-final_table %>% 
-  select(authors, nb_aut)
+final_table %>%
+  select(pmid, nb_aut)
 ```
 
 </div>
@@ -122,7 +122,7 @@ plot distribution for the log(number of authors +1)
 <div class = "r">
 
 ```{r}
-# R 
+# R
 
 plot(density(log(final_table$nb_aut+1)))
 ```
@@ -149,23 +149,14 @@ final_table = final_table %>%
          oa = ifelse(oa == 'Y', 1, 0))
 toc()
 
-
 sum(final_table$ML)
 sum(final_table$oa)
 sum(final_table$has_data)
 
-tic()
-final_table %>% 
+final_table %>%
   group_by(ML) %>%
-  summarize(mean_nb_aut = mean(nb_aut))
-toc()
-
-tic()
-final_table %>% 
-  group_by(ML) %>% 
-  summarize(n = sum(oa)/n(),
-            citation = mean(cited))
-toc()
+  summarize(nb_aut = mean(nb_aut),
+            oa = mean(oa))
 ```
 
 </div>
@@ -185,7 +176,7 @@ final_table = final_table %>%
   mutate(pub_type = str_match_all(pubtype, '\\[\\"(.*?)\\"')[[1]][2])
 toc()
 
-final_table %>% 
+final_table %>%
   select(pubtype,pub_type)
 
 ```
@@ -203,14 +194,14 @@ What is the pub type with the highest mean/sd of citation ? (use cited and the c
 ```{r}
 # R dplyr
 
-final_table %>% 
-  group_by(pub_type) %>% 
+final_table %>%
+  group_by(pub_type) %>%
   summarize(mean = mean(cited),
             sd = sd(cited)) %>%
   arrange(desc(mean))
 
 final_table %>%
-  group_by(pub_type) %>% 
+  group_by(pub_type) %>%
   summarize(mean = mean(cited),
             sd = sd(cited)) %>%
   arrange(desc(sd))
@@ -221,7 +212,9 @@ final_table %>%
 
 # Most representative countres by year ?
 
- Which are the most representative countres by year ? Store this information in an other tibble by keep only pmid and authors, get the country for each author from the loc_cities.csv. You may want to separate rows for each authors to get all countries involved in the paper,if an authors have multiple affiliations, take the first one. 
+ Which are the most representative countres by year ? Store this information in an other tibble by keep only pmid and authors, get the country for each author from the loc_cities.csv. You may want to separate rows for each authors to get all countries involved in the paper,if an authors have multiple affiliations, take the first one.
+
+Separate the authors of each paper into one row per author:
 
 <div class = "r">
 
@@ -229,38 +222,46 @@ final_table %>%
 # R dplyr
 
 countries = tolower(unique(cities$country))
+
+final_table$authors[1]
+
 tic()
 countries_tibble = final_table %>%
-  select(pmid,authors) %>% 
+  select(pmid,authors) %>%
   separate_rows(authors, sep = '<AUTHOR>')
 toc()
 
-countries_tibble %>% 
-  select(authors)
-
-tic()
-countries_tibble = countries_tibble %>%
-  rowwise() %>% 
-  filter(authors !="" & !str_detect(authors, '<AFFILIATION>None'))
-toc()
-
-countries_tibble %>% 
-  select(authors)
-
-tic()
-countries_tibble = countries_tibble %>%
-  group_by(pmid,authors) %>%
-  mutate(authors = unlist(str_split(authors, '<AFFILIATION>'))[2]) %>% 
-  filter(!duplicated(pmid, authors))
-toc()
-
-countries_tibble %>% 
-  select(authors)
+countries_tibble
 ```
 
 </div>
 
+Remove empty authors and authors without affiliation, keep the first affiliation of each author:
 
+<div class = "r">
+
+```{r}
+# R dplyr
+
+tic()
+countries_tibble = countries_tibble %>%
+  rowwise() %>%
+  filter(authors !="" & !str_detect(authors, '<AFFILIATION>None'))
+toc()
+
+tic()
+countries_tibble = countries_tibble %>%
+  group_by(pmid,authors) %>%
+  mutate(authors = unlist(str_split(authors, '<AFFILIATION>'))[2]) %>%
+  filter(!duplicated(pmid, authors))
+toc()
+
+countries_tibble
+```
+
+</div>
+
+Harmonize the country names with cities_loc.csv:
 
 <div class = "r">
 
@@ -271,8 +272,18 @@ countries_tibble  = countries_tibble %>%
   mutate(authors = str_replace_all(authors, ' USA', 'United States'),
          authors = str_replace_all(authors, ' UK', 'United Kingdom'),
          authors = str_replace_all(authors, ' Korea', 'South Korea'),
-         authors = tolower(authors)) 
+         authors = tolower(authors))
 toc()
+```
+
+</div>
+
+Find the country of each affiliation:
+
+<div class = "r">
+
+```{r}
+# R dplyr
 
 pattern = paste0("\\b(", paste(countries, collapse = "|"), ")\\b")
 tic()
@@ -282,26 +293,39 @@ countries_tibble <- countries_tibble %>%
   select(-authors)
 toc()
 
+countries_tibble
+```
+
+</div>
+
+Keep each country once per paper, add the publication year and count the papers by country and year:
+
+<div class = "r">
+
+```{r}
+# R dplyr
 tic()
 countries_tibble = countries_tibble %>%
+  ungroup() %>%
   filter(country != '') %>%
   distinct(pmid, country)
 toc()
 countries_tibble
-
 
 tic()
 countries_tibble = left_join(countries_tibble,
                              final_table[,c('pmid','year_pub')],
                              by = 'pmid')
 toc()
+countries_tibble
 
 tic()
-countries_pub = countries_tibble %>% 
+countries_pub = countries_tibble %>%
   group_by(country, year_pub) %>%
-  summarize(n = length(unique(pmid))) %>% 
+  summarize(n = length(unique(pmid))) %>%
   arrange(desc(n))
 toc()
+countries_pub
 ```
 
 </div>
@@ -321,27 +345,27 @@ Two usefull links:
 <div class = "r">
 
 ```{r, warning= F}
-# R 
+# R
 library(plotly)
 library(kableExtra)
 
 plot_top_n  = function(n_top,year){
-  
+
   countries_top = countries_pub %>%
     filter(year_pub >= year) %>%
-    group_by(country) %>% 
-    summarize(n = sum(n)) %>% 
-    arrange(desc(n)) %>% 
-    ungroup() %>% 
+    group_by(country) %>%
+    summarize(n = sum(n)) %>%
+    arrange(desc(n)) %>%
+    ungroup() %>%
     slice(1:n_top)
 
-  table = countries_top %>% 
-    kbl(caption = "Top 25 most active countries in coronavirus research  (2001-2021)") %>%
+  table = countries_top %>%
+    kbl(caption = paste0("Top ", n_top, " most active countries in coronavirus research since ", year)) %>%
     kable_classic(full_width = F, html_font = "Cambria")
-  
-  graph = countries_pub %>% 
-    filter(country %in% as.matrix(countries_top$country) & year_pub >= year) %>% 
-    plot_ly(x = ~year_pub, y = ~n, color = ~country, type = 'bar') %>% 
+
+  graph = countries_pub %>%
+    filter(country %in% as.matrix(countries_top$country) & year_pub >= year) %>%
+    plot_ly(x = ~year_pub, y = ~n, color = ~country, type = 'bar') %>%
     layout(yaxis = list(title = 'Count',type = 'log'), barmode = 'stack')
   # only the returned value is knitted: return the table and the plot together
   htmltools::tagList(htmltools::HTML(table), graph)
@@ -352,4 +376,3 @@ plot_top_n(10,2001)
 ```
 
 </div>
-

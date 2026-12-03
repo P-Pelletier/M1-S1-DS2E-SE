@@ -380,13 +380,23 @@ div.r pre { background-color: #fff5fd; }
 <h1><span class="header-section-number">1</span> Import datasets</h1>
 <div class="r">
 <pre class="r"><code># R dplyr
-library(tidyverse)
-library(tictoc)
+library(tidyverse)</code></pre>
+<pre><code>## ── Attaching core tidyverse packages ──────────────────────── tidyverse 2.0.0 ──
+## ✔ dplyr     1.1.4     ✔ readr     2.1.6
+## ✔ forcats   1.0.1     ✔ stringr   1.6.0
+## ✔ ggplot2   4.0.1     ✔ tibble    3.3.0
+## ✔ lubridate 1.9.4     ✔ tidyr     1.3.1
+## ✔ purrr     1.2.0     
+## ── Conflicts ────────────────────────────────────────── tidyverse_conflicts() ──
+## ✖ dplyr::filter() masks stats::filter()
+## ✖ dplyr::lag()    masks stats::lag()
+## ℹ Use the conflicted package (&lt;http://conflicted.r-lib.org/&gt;) to force all conflicts to become errors</code></pre>
+<pre class="r"><code>library(tictoc)
 # Import the two datasets using readr&#39;s read_csv funciton
 tic()
 table_1 = read_csv(file = &#39;data/table_1.csv&#39;)</code></pre>
 <pre><code>## Rows: 148916 Columns: 7
-## ── Column specification ─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+## ── Column specification ────────────────────────────────────────────────────────
 ## Delimiter: &quot;,&quot;
 ## chr (7): pmid, doi, title, source, language, pubtype, pubmodel
 ## 
@@ -394,7 +404,7 @@ table_1 = read_csv(file = &#39;data/table_1.csv&#39;)</code></pre>
 ## ℹ Specify the column types or set `show_col_types = FALSE` to quiet this message.</code></pre>
 <pre class="r"><code>table_2 = read_csv(file = &#39;data/table_2.csv&#39;)</code></pre>
 <pre><code>## Rows: 148916 Columns: 6
-## ── Column specification ─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+## ── Column specification ────────────────────────────────────────────────────────
 ## Delimiter: &quot;,&quot;
 ## chr (5): pmid, authors, year_pub, has_data, oa
 ## dbl (1): cited
@@ -403,7 +413,7 @@ table_1 = read_csv(file = &#39;data/table_1.csv&#39;)</code></pre>
 ## ℹ Specify the column types or set `show_col_types = FALSE` to quiet this message.</code></pre>
 <pre class="r"><code>cities = read_csv(file = &#39;data/cities_loc.csv&#39;)</code></pre>
 <pre><code>## Rows: 13751 Columns: 4
-## ── Column specification ─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+## ── Column specification ────────────────────────────────────────────────────────
 ## Delimiter: &quot;,&quot;
 ## chr (2): city, country
 ## dbl (2): lng, lat
@@ -411,7 +421,7 @@ table_1 = read_csv(file = &#39;data/table_1.csv&#39;)</code></pre>
 ## ℹ Use `spec()` to retrieve the full column specification for this data.
 ## ℹ Specify the column types or set `show_col_types = FALSE` to quiet this message.</code></pre>
 <pre class="r"><code>toc()</code></pre>
-<pre><code>## 0.541 sec elapsed</code></pre>
+<pre><code>## 1.162 sec elapsed</code></pre>
 </div>
 </div>
 <div id="clean" class="section level1" number="2">
@@ -428,7 +438,7 @@ table_1 = table_1 %&gt;%
 table_2 = table_2 %&gt;%
   filter(pmid != &#39;null&#39; &amp; year_pub &gt; 1975)
 toc()</code></pre>
-<pre><code>## 0.017 sec elapsed</code></pre>
+<pre><code>## 0.018 sec elapsed</code></pre>
 </div>
 </div>
 <div id="merge" class="section level1" number="3">
@@ -439,7 +449,7 @@ toc()</code></pre>
 tic()
 final_table = inner_join(table_1, table_2, by = &#39;pmid&#39;)
 toc()</code></pre>
-<pre><code>## 0.035 sec elapsed</code></pre>
+<pre><code>## 0.05 sec elapsed</code></pre>
 <pre class="r"><code>final_table = na.omit(final_table)
 final_table</code></pre>
 <pre><code>## # A tibble: 108,721 × 12
@@ -466,30 +476,30 @@ final_table</code></pre>
 <pre class="r"><code># R dplyr
 
 tic()
-final_table = final_table %&gt;% 
+final_table = final_table %&gt;%
   rowwise() %&gt;%
-  mutate(nb_aut = dim(str_match_all(authors, &#39;&lt;AUTHOR&gt;&#39;)[[1]])[1]) 
+  mutate(nb_aut = dim(str_match_all(authors, &#39;&lt;AUTHOR&gt;&#39;)[[1]])[1])
 toc()</code></pre>
-<pre><code>## 1.489 sec elapsed</code></pre>
-<pre class="r"><code>final_table = final_table %&gt;% 
+<pre><code>## 1.244 sec elapsed</code></pre>
+<pre class="r"><code>final_table = final_table %&gt;%
   filter(nb_aut &gt; 0)
 
-final_table %&gt;% 
-  select(authors, nb_aut)</code></pre>
+final_table %&gt;%
+  select(pmid, nb_aut)</code></pre>
 <pre><code>## # A tibble: 107,103 × 2
 ## # Rowwise: 
-##    authors                                                                nb_aut
-##    &lt;chr&gt;                                                                   &lt;int&gt;
-##  1 &lt;AUTHOR&gt; Das SK Subir Kumar Das&lt;AFFILIATION&gt;Department of Biochemistr…      1
-##  2 &lt;AUTHOR&gt; Lin L Ling Lin&lt;AFFILIATION&gt;Department of Infectious Diseases…      4
-##  3 &lt;AUTHOR&gt; Bchetnia M Mbarka Bchetnia&lt;AFFILIATION&gt;Université du Québec …      4
-##  4 &lt;AUTHOR&gt; Liu J Jie Liu&lt;AFFILIATION&gt;Department of Anesthesiology, Unio…      7
-##  5 &lt;AUTHOR&gt; Yousefi B Bahman Yousefi&lt;AFFILIATION&gt;Department of Immunolog…      6
-##  6 &lt;AUTHOR&gt; Shereen MA Muhammad Adnan Shereen&lt;AFFILIATION&gt;The Department…      5
-##  7 &lt;AUTHOR&gt; Taverna G Gianluigi Taverna&lt;AFFILIATION&gt;Urology Unit, Humani…     13
-##  8 &lt;AUTHOR&gt; Loeffelholz MJ Michael J Loeffelholz&lt;AFFILIATION&gt;Cepheid, Su…      2
-##  9 &lt;AUTHOR&gt; Mandal B Bikash Mandal&lt;AFFILIATION&gt;Division of Plant Patholo…      1
-## 10 &lt;AUTHOR&gt; Molyvdas A Adam Molyvdas&lt;AFFILIATION&gt;Departments of Anesthes…      2
+##    pmid     nb_aut
+##    &lt;chr&gt;     &lt;int&gt;
+##  1 32837036      1
+##  2 32196410      4
+##  3 32778421      4
+##  4 32730205      7
+##  5 32394467      6
+##  6 32257431      5
+##  7 32720031     13
+##  8 32196430      2
+##  9 32656303      1
+## 10 32732332      2
 ## # ℹ 107,093 more rows</code></pre>
 </div>
 </div>
@@ -497,7 +507,7 @@ final_table %&gt;%
 <h1><span class="header-section-number">5</span> plot distribution</h1>
 <p>plot distribution for the log(number of authors +1)</p>
 <div class="r">
-<pre class="r"><code># R 
+<pre class="r"><code># R
 
 plot(density(log(final_table$nb_aut+1)))</code></pre>
 <p><img src="exo_chap_4_tibble_files/figure-html/unnamed-chunk-5-1.png" width="672" /></p>
@@ -521,36 +531,22 @@ final_table = final_table %&gt;%
          has_data = ifelse(has_data == &#39;Y&#39;, 1, 0),
          oa = ifelse(oa == &#39;Y&#39;, 1, 0))
 toc()</code></pre>
-<pre><code>## 2.433 sec elapsed</code></pre>
+<pre><code>## 2.068 sec elapsed</code></pre>
 <pre class="r"><code>sum(final_table$ML)</code></pre>
 <pre><code>## [1] 222</code></pre>
 <pre class="r"><code>sum(final_table$oa)</code></pre>
 <pre><code>## [1] 77847</code></pre>
 <pre class="r"><code>sum(final_table$has_data)</code></pre>
 <pre><code>## [1] 23980</code></pre>
-<pre class="r"><code>tic()
-final_table %&gt;% 
+<pre class="r"><code>final_table %&gt;%
   group_by(ML) %&gt;%
-  summarize(mean_nb_aut = mean(nb_aut))</code></pre>
-<pre><code>## # A tibble: 2 × 2
-##      ML mean_nb_aut
-##   &lt;dbl&gt;       &lt;dbl&gt;
-## 1     0        5.77
-## 2     1        6.06</code></pre>
-<pre class="r"><code>toc()</code></pre>
-<pre><code>## 0.005 sec elapsed</code></pre>
-<pre class="r"><code>tic()
-final_table %&gt;% 
-  group_by(ML) %&gt;% 
-  summarize(n = sum(oa)/n(),
-            citation = mean(cited))</code></pre>
+  summarize(nb_aut = mean(nb_aut),
+            oa = mean(oa))</code></pre>
 <pre><code>## # A tibble: 2 × 3
-##      ML     n citation
-##   &lt;dbl&gt; &lt;dbl&gt;    &lt;dbl&gt;
-## 1     0 0.727    11.3 
-## 2     1 0.802     1.05</code></pre>
-<pre class="r"><code>toc()</code></pre>
-<pre><code>## 0.005 sec elapsed</code></pre>
+##      ML nb_aut    oa
+##   &lt;dbl&gt;  &lt;dbl&gt; &lt;dbl&gt;
+## 1     0   5.77 0.727
+## 2     1   6.06 0.802</code></pre>
 </div>
 </div>
 <div id="clean-up-pub_type" class="section level1" number="7">
@@ -562,8 +558,8 @@ tic()
 final_table = final_table %&gt;%
   mutate(pub_type = str_match_all(pubtype, &#39;\\[\\&quot;(.*?)\\&quot;&#39;)[[1]][2])
 toc()</code></pre>
-<pre><code>## 1.3 sec elapsed</code></pre>
-<pre class="r"><code>final_table %&gt;% 
+<pre><code>## 1.186 sec elapsed</code></pre>
+<pre class="r"><code>final_table %&gt;%
   select(pubtype,pub_type)</code></pre>
 <pre><code>## # A tibble: 107,103 × 2
 ## # Rowwise: 
@@ -590,8 +586,8 @@ cited and the cleaned pub_type)</p>
 <div class="r">
 <pre class="r"><code># R dplyr
 
-final_table %&gt;% 
-  group_by(pub_type) %&gt;% 
+final_table %&gt;%
+  group_by(pub_type) %&gt;%
   summarize(mean = mean(cited),
             sd = sd(cited)) %&gt;%
   arrange(desc(mean))</code></pre>
@@ -610,7 +606,7 @@ final_table %&gt;%
 ## 10 Clinical Trial                                            24.9  56.6
 ## # ℹ 73 more rows</code></pre>
 <pre class="r"><code>final_table %&gt;%
-  group_by(pub_type) %&gt;% 
+  group_by(pub_type) %&gt;%
   summarize(mean = mean(cited),
             sd = sd(cited)) %&gt;%
   arrange(desc(sd))</code></pre>
@@ -639,65 +635,55 @@ information in an other tibble by keep only pmid and authors, get the
 country for each author from the loc_cities.csv. You may want to
 separate rows for each authors to get all countries involved in the
 paper,if an authors have multiple affiliations, take the first one.</p>
+<p>Separate the authors of each paper into one row per author:</p>
 <div class="r">
 <pre class="r"><code># R dplyr
 
 countries = tolower(unique(cities$country))
-tic()
+
+final_table$authors[1]</code></pre>
+<pre><code>## [1] &quot;&lt;AUTHOR&gt; Das SK Subir Kumar Das&lt;AFFILIATION&gt;Department of Biochemistry, College of Medicine and JNM Hospital, WBUHS, Kalyani, Nadia, West Bengal 741235 India.&quot;</code></pre>
+<pre class="r"><code>tic()
 countries_tibble = final_table %&gt;%
-  select(pmid,authors) %&gt;% 
+  select(pmid,authors) %&gt;%
   separate_rows(authors, sep = &#39;&lt;AUTHOR&gt;&#39;)
 toc()</code></pre>
-<pre><code>## 3.071 sec elapsed</code></pre>
-<pre class="r"><code>countries_tibble %&gt;% 
-  select(authors)</code></pre>
-<pre><code>## # A tibble: 725,396 × 1
-##    authors                                                                      
-##    &lt;chr&gt;                                                                        
-##  1 &quot;&quot;                                                                           
-##  2 &quot; Das SK Subir Kumar Das&lt;AFFILIATION&gt;Department of Biochemistry, College of …
-##  3 &quot;&quot;                                                                           
-##  4 &quot; Lin L Ling Lin&lt;AFFILIATION&gt;Department of Infectious Diseases, Peking Union…
-##  5 &quot; Lu L Lianfeng Lu&lt;AFFILIATION&gt;Department of Infectious Diseases, Peking Uni…
-##  6 &quot; Cao W Wei Cao&lt;AFFILIATION&gt;Department of Infectious Diseases, Peking Union …
-##  7 &quot; Li T Taisheng Li&lt;AFFILIATION&gt;Department of Infectious Diseases, Peking Uni…
-##  8 &quot;&quot;                                                                           
-##  9 &quot; Bchetnia M Mbarka Bchetnia&lt;AFFILIATION&gt;Université du Québec à Chicoutimi (…
-## 10 &quot; Girard C Catherine Girard&lt;AFFILIATION&gt;Université du Québec à Chicoutimi (U…
+<pre><code>## 3.296 sec elapsed</code></pre>
+<pre class="r"><code>countries_tibble</code></pre>
+<pre><code>## # A tibble: 725,396 × 2
+##    pmid     authors                                                             
+##    &lt;chr&gt;    &lt;chr&gt;                                                               
+##  1 32837036 &quot;&quot;                                                                  
+##  2 32837036 &quot; Das SK Subir Kumar Das&lt;AFFILIATION&gt;Department of Biochemistry, Co…
+##  3 32196410 &quot;&quot;                                                                  
+##  4 32196410 &quot; Lin L Ling Lin&lt;AFFILIATION&gt;Department of Infectious Diseases, Pek…
+##  5 32196410 &quot; Lu L Lianfeng Lu&lt;AFFILIATION&gt;Department of Infectious Diseases, P…
+##  6 32196410 &quot; Cao W Wei Cao&lt;AFFILIATION&gt;Department of Infectious Diseases, Peki…
+##  7 32196410 &quot; Li T Taisheng Li&lt;AFFILIATION&gt;Department of Infectious Diseases, P…
+##  8 32778421 &quot;&quot;                                                                  
+##  9 32778421 &quot; Bchetnia M Mbarka Bchetnia&lt;AFFILIATION&gt;Université du Québec à Chi…
+## 10 32778421 &quot; Girard C Catherine Girard&lt;AFFILIATION&gt;Université du Québec à Chic…
 ## # ℹ 725,386 more rows</code></pre>
-<pre class="r"><code>tic()
+</div>
+<p>Remove empty authors and authors without affiliation, keep the first
+affiliation of each author:</p>
+<div class="r">
+<pre class="r"><code># R dplyr
+
+tic()
 countries_tibble = countries_tibble %&gt;%
-  rowwise() %&gt;% 
+  rowwise() %&gt;%
   filter(authors !=&quot;&quot; &amp; !str_detect(authors, &#39;&lt;AFFILIATION&gt;None&#39;))
 toc()</code></pre>
-<pre><code>## 9.28 sec elapsed</code></pre>
-<pre class="r"><code>countries_tibble %&gt;% 
-  select(authors)</code></pre>
-<pre><code>## # A tibble: 476,357 × 1
-## # Rowwise: 
-##    authors                                                                      
-##    &lt;chr&gt;                                                                        
-##  1 &quot; Das SK Subir Kumar Das&lt;AFFILIATION&gt;Department of Biochemistry, College of …
-##  2 &quot; Lin L Ling Lin&lt;AFFILIATION&gt;Department of Infectious Diseases, Peking Union…
-##  3 &quot; Lu L Lianfeng Lu&lt;AFFILIATION&gt;Department of Infectious Diseases, Peking Uni…
-##  4 &quot; Cao W Wei Cao&lt;AFFILIATION&gt;Department of Infectious Diseases, Peking Union …
-##  5 &quot; Li T Taisheng Li&lt;AFFILIATION&gt;Department of Infectious Diseases, Peking Uni…
-##  6 &quot; Bchetnia M Mbarka Bchetnia&lt;AFFILIATION&gt;Université du Québec à Chicoutimi (…
-##  7 &quot; Girard C Catherine Girard&lt;AFFILIATION&gt;Université du Québec à Chicoutimi (U…
-##  8 &quot; Duchaine C Caroline Duchaine&lt;AFFILIATION&gt;Centre de recherche, Institut uni…
-##  9 &quot; Laprise C Catherine Laprise&lt;AFFILIATION&gt;Université du Québec à Chicoutimi …
-## 10 &quot; Liu J Jie Liu&lt;AFFILIATION&gt;Department of Anesthesiology, Union Hospital, To…
-## # ℹ 476,347 more rows</code></pre>
+<pre><code>## 6.82 sec elapsed</code></pre>
 <pre class="r"><code>tic()
 countries_tibble = countries_tibble %&gt;%
   group_by(pmid,authors) %&gt;%
-  mutate(authors = unlist(str_split(authors, &#39;&lt;AFFILIATION&gt;&#39;))[2]) %&gt;% 
+  mutate(authors = unlist(str_split(authors, &#39;&lt;AFFILIATION&gt;&#39;))[2]) %&gt;%
   filter(!duplicated(pmid, authors))
 toc()</code></pre>
-<pre><code>## 9.249 sec elapsed</code></pre>
-<pre class="r"><code>countries_tibble %&gt;% 
-  select(authors)</code></pre>
-<pre><code>## Adding missing grouping variables: `pmid`</code></pre>
+<pre><code>## 7.937 sec elapsed</code></pre>
+<pre class="r"><code>countries_tibble</code></pre>
 <pre><code>## # A tibble: 291,650 × 2
 ## # Groups:   pmid, authors [291,650]
 ##    pmid     authors                                                             
@@ -714,6 +700,7 @@ toc()</code></pre>
 ## 10 32394467 &quot;Department of Bacteriology and Virology, Semnan University of Medi…
 ## # ℹ 291,640 more rows</code></pre>
 </div>
+<p>Harmonize the country names with cities_loc.csv:</p>
 <div class="r">
 <pre class="r"><code># R dplyr
 tic()
@@ -721,10 +708,15 @@ countries_tibble  = countries_tibble %&gt;%
   mutate(authors = str_replace_all(authors, &#39; USA&#39;, &#39;United States&#39;),
          authors = str_replace_all(authors, &#39; UK&#39;, &#39;United Kingdom&#39;),
          authors = str_replace_all(authors, &#39; Korea&#39;, &#39;South Korea&#39;),
-         authors = tolower(authors)) 
+         authors = tolower(authors))
 toc()</code></pre>
-<pre><code>## 31.699 sec elapsed</code></pre>
-<pre class="r"><code>pattern = paste0(&quot;\\b(&quot;, paste(countries, collapse = &quot;|&quot;), &quot;)\\b&quot;)
+<pre><code>## 31.064 sec elapsed</code></pre>
+</div>
+<p>Find the country of each affiliation:</p>
+<div class="r">
+<pre class="r"><code># R dplyr
+
+pattern = paste0(&quot;\\b(&quot;, paste(countries, collapse = &quot;|&quot;), &quot;)\\b&quot;)
 tic()
 countries_tibble &lt;- countries_tibble %&gt;%
   group_by(pmid,authors) %&gt;%
@@ -732,16 +724,10 @@ countries_tibble &lt;- countries_tibble %&gt;%
   select(-authors)</code></pre>
 <pre><code>## Adding missing grouping variables: `authors`</code></pre>
 <pre class="r"><code>toc()</code></pre>
-<pre><code>## 29.335 sec elapsed</code></pre>
-<pre class="r"><code>tic()
-countries_tibble = countries_tibble %&gt;%
-  filter(country != &#39;&#39;) %&gt;%
-  distinct(pmid, country)
-toc()</code></pre>
-<pre><code>## 1.186 sec elapsed</code></pre>
+<pre><code>## 29.893 sec elapsed</code></pre>
 <pre class="r"><code>countries_tibble</code></pre>
-<pre><code>## # A tibble: 249,182 × 3
-## # Groups:   pmid, authors [249,182]
+<pre><code>## # A tibble: 291,650 × 3
+## # Groups:   pmid, authors [291,642]
 ##    authors                                                         pmid  country
 ##    &lt;chr&gt;                                                           &lt;chr&gt; &lt;chr&gt;  
 ##  1 &quot;department of biochemistry, college of medicine and jnm hospi… 3283… india  
@@ -754,22 +740,80 @@ toc()</code></pre>
 ##  8 &quot;department of anesthesiology, union hospital, tongji medical … 3273… china  
 ##  9 &quot;department of immunology, semnan university of medical scienc… 3239… iran   
 ## 10 &quot;department of bacteriology and virology, semnan university of… 3239… iran   
-## # ℹ 249,172 more rows</code></pre>
+## # ℹ 291,640 more rows</code></pre>
+</div>
+<p>Keep each country once per paper, add the publication year and count
+the papers by country and year:</p>
+<div class="r">
+<pre class="r"><code># R dplyr
+tic()
+countries_tibble = countries_tibble %&gt;%
+  ungroup() %&gt;%
+  filter(country != &#39;&#39;) %&gt;%
+  distinct(pmid, country)
+toc()</code></pre>
+<pre><code>## 0.012 sec elapsed</code></pre>
+<pre class="r"><code>countries_tibble</code></pre>
+<pre><code>## # A tibble: 109,147 × 2
+##    pmid     country       
+##    &lt;chr&gt;    &lt;chr&gt;         
+##  1 32837036 india         
+##  2 32196410 china         
+##  3 32778421 canada        
+##  4 32730205 china         
+##  5 32394467 iran          
+##  6 32257431 china         
+##  7 32720031 italy         
+##  8 32720031 united kingdom
+##  9 32720031 united states 
+## 10 32196430 united states 
+## # ℹ 109,137 more rows</code></pre>
 <pre class="r"><code>tic()
 countries_tibble = left_join(countries_tibble,
                              final_table[,c(&#39;pmid&#39;,&#39;year_pub&#39;)],
                              by = &#39;pmid&#39;)
 toc()</code></pre>
-<pre><code>## 0.12 sec elapsed</code></pre>
+<pre><code>## 0.029 sec elapsed</code></pre>
+<pre class="r"><code>countries_tibble</code></pre>
+<pre><code>## # A tibble: 109,147 × 3
+##    pmid     country        year_pub
+##    &lt;chr&gt;    &lt;chr&gt;          &lt;chr&gt;   
+##  1 32837036 india          2020    
+##  2 32196410 china          2020    
+##  3 32778421 canada         2020    
+##  4 32730205 china          2020    
+##  5 32394467 iran           2020    
+##  6 32257431 china          2020    
+##  7 32720031 italy          2020    
+##  8 32720031 united kingdom 2020    
+##  9 32720031 united states  2020    
+## 10 32196430 united states  2020    
+## # ℹ 109,137 more rows</code></pre>
 <pre class="r"><code>tic()
-countries_pub = countries_tibble %&gt;% 
+countries_pub = countries_tibble %&gt;%
   group_by(country, year_pub) %&gt;%
-  summarize(n = length(unique(pmid))) %&gt;% 
+  summarize(n = length(unique(pmid))) %&gt;%
   arrange(desc(n))</code></pre>
 <pre><code>## `summarise()` has grouped output by &#39;country&#39;. You can override using the
 ## `.groups` argument.</code></pre>
 <pre class="r"><code>toc()</code></pre>
-<pre><code>## 0.018 sec elapsed</code></pre>
+<pre><code>## 0.012 sec elapsed</code></pre>
+<pre class="r"><code>countries_pub</code></pre>
+<pre><code>## # A tibble: 1,964 × 3
+## # Groups:   country [198]
+##    country        year_pub     n
+##    &lt;chr&gt;          &lt;chr&gt;    &lt;int&gt;
+##  1 united states  2020     10670
+##  2 china          2020      7894
+##  3 united kingdom 2020      6058
+##  4 italy          2020      5933
+##  5 india          2020      3199
+##  6 france         2020      2639
+##  7 canada         2020      2342
+##  8 germany        2020      2108
+##  9 australia      2020      2058
+## 10 spain          2020      2014
+## # ℹ 1,954 more rows</code></pre>
 </div>
 </div>
 <div id="country-bar-plot-with-plotly" class="section level1"
@@ -787,31 +831,42 @@ class="uri">https://cran.r-project.org/web/packages/kableExtra/vignettes/awesome
 class="uri">https://plotly.com/r/bar-charts/</a></p></li>
 </ul>
 <div class="r">
-<pre class="r"><code># R 
-library(plotly)
-library(kableExtra)</code></pre>
+<pre class="r"><code># R
+library(plotly)</code></pre>
 <pre><code>## 
-## Attaching package: &#39;kableExtra&#39;</code></pre>
-<pre><code>## The following object is masked from &#39;package:dplyr&#39;:
+## Attachement du package : &#39;plotly&#39;</code></pre>
+<pre><code>## L&#39;objet suivant est masqué depuis &#39;package:ggplot2&#39;:
+## 
+##     last_plot</code></pre>
+<pre><code>## L&#39;objet suivant est masqué depuis &#39;package:stats&#39;:
+## 
+##     filter</code></pre>
+<pre><code>## L&#39;objet suivant est masqué depuis &#39;package:graphics&#39;:
+## 
+##     layout</code></pre>
+<pre class="r"><code>library(kableExtra)</code></pre>
+<pre><code>## 
+## Attachement du package : &#39;kableExtra&#39;</code></pre>
+<pre><code>## L&#39;objet suivant est masqué depuis &#39;package:dplyr&#39;:
 ## 
 ##     group_rows</code></pre>
 <pre class="r"><code>plot_top_n  = function(n_top,year){
-  
+
   countries_top = countries_pub %&gt;%
     filter(year_pub &gt;= year) %&gt;%
-    group_by(country) %&gt;% 
-    summarize(n = sum(n)) %&gt;% 
-    arrange(desc(n)) %&gt;% 
-    ungroup() %&gt;% 
+    group_by(country) %&gt;%
+    summarize(n = sum(n)) %&gt;%
+    arrange(desc(n)) %&gt;%
+    ungroup() %&gt;%
     slice(1:n_top)
 
-  table = countries_top %&gt;% 
-    kbl(caption = &quot;Top 25 most active countries in coronavirus research  (2001-2021)&quot;) %&gt;%
+  table = countries_top %&gt;%
+    kbl(caption = paste0(&quot;Top &quot;, n_top, &quot; most active countries in coronavirus research since &quot;, year)) %&gt;%
     kable_classic(full_width = F, html_font = &quot;Cambria&quot;)
-  
-  graph = countries_pub %&gt;% 
-    filter(country %in% as.matrix(countries_top$country) &amp; year_pub &gt;= year) %&gt;% 
-    plot_ly(x = ~year_pub, y = ~n, color = ~country, type = &#39;bar&#39;) %&gt;% 
+
+  graph = countries_pub %&gt;%
+    filter(country %in% as.matrix(countries_top$country) &amp; year_pub &gt;= year) %&gt;%
+    plot_ly(x = ~year_pub, y = ~n, color = ~country, type = &#39;bar&#39;) %&gt;%
     layout(yaxis = list(title = &#39;Count&#39;,type = &#39;log&#39;), barmode = &#39;stack&#39;)
   # only the returned value is knitted: return the table and the plot together
   htmltools::tagList(htmltools::HTML(table), graph)
@@ -819,7 +874,7 @@ library(kableExtra)</code></pre>
 
 plot_top_n(10,2001)</code></pre>
 <table class=" lightable-classic" style="font-family: Cambria; width: auto !important; margin-left: auto; margin-right: auto;">
-<caption>Top 25 most active countries in coronavirus research  (2001-2021)</caption>
+<caption>Top 10 most active countries in coronavirus research since 2001</caption>
  <thead>
   <tr>
    <th style="text-align:left;"> country </th>
@@ -869,8 +924,8 @@ plot_top_n(10,2001)</code></pre>
   </tr>
 </tbody>
 </table>
-<div class="plotly html-widget html-fill-item" id="htmlwidget-2b9aa6c05e8142fe36d1" style="width:100%;height:400px;"></div>
-<script type="application/json" data-for="htmlwidget-2b9aa6c05e8142fe36d1">{"x":{"visdat":{"638a534c887d":["function () ","plotlyVisDat"]},"cur_data":"638a534c887d","attrs":{"638a534c887d":{"x":{},"y":{},"color":{},"alpha_stroke":1,"sizes":[10,100],"spans":[1,20],"type":"bar"}},"layout":{"margin":{"b":40,"l":60,"t":25,"r":10},"yaxis":{"domain":[0,1],"automargin":true,"title":"Count","type":"log"},"barmode":"stack","xaxis":{"domain":[0,1],"automargin":true,"title":"year_pub","type":"category","categoryorder":"array","categoryarray":["2001","2002","2003","2004","2005","2006","2007","2008","2009","2010","2011","2012","2013","2014","2015","2016","2017","2018","2019","2020","2021"]},"hovermode":"closest","showlegend":true},"source":"A","config":{"modeBarButtonsToAdd":["hoverclosest","hovercompare"],"showSendToCloud":false},"data":[{"x":["2020","2019","2018","2015","2017","2016","2014","2013","2009","2011","2008","2012","2007","2006","2010","2005","2004","2003","2002","2021","2001"],"y":[2058,137,127,120,115,114,96,71,51,45,43,42,39,32,26,25,21,10,4,3,2],"type":"bar","name":"australia","marker":{"color":"rgba(102,194,165,1)","line":{"color":"rgba(102,194,165,1)"}},"textfont":{"color":"rgba(102,194,165,1)"},"error_y":{"color":"rgba(102,194,165,1)"},"error_x":{"color":"rgba(102,194,165,1)"},"xaxis":"x","yaxis":"y","frame":null},{"x":["2020","2019","2016","2018","2015","2017","2014","2013","2012","2006","2008","2004","2009","2010","2011","2007","2005","2003","2001","2002","2021"],"y":[2342,172,136,134,130,120,113,90,73,72,71,70,70,64,64,62,61,45,16,13,4],"type":"bar","name":"canada","marker":{"color":"rgba(228,156,113,1)","line":{"color":"rgba(228,156,113,1)"}},"textfont":{"color":"rgba(228,156,113,1)"},"error_y":{"color":"rgba(228,156,113,1)"},"error_x":{"color":"rgba(228,156,113,1)"},"xaxis":"x","yaxis":"y","frame":null},{"x":["2020","2019","2018","2017","2016","2015","2014","2013","2010","2004","2005","2012","2009","2011","2006","2007","2008","2003","2021"],"y":[7894,739,593,568,532,516,393,317,222,186,182,172,171,165,164,156,145,102,25],"type":"bar","name":"china","marker":{"color":"rgba(201,152,157,1)","line":{"color":"rgba(201,152,157,1)"}},"textfont":{"color":"rgba(201,152,157,1)"},"error_y":{"color":"rgba(201,152,157,1)"},"error_x":{"color":"rgba(201,152,157,1)"},"xaxis":"x","yaxis":"y","frame":null},{"x":["2020","2018","2019","2016","2017","2015","2014","2013","2009","2011","2007","2010","2012","2008","2005","2006","2004","2003","2001","2002","2021"],"y":[2639,158,157,148,135,130,127,86,57,54,46,44,43,41,39,36,32,17,12,12,4],"type":"bar","name":"france","marker":{"color":"rgba(175,154,200,1)","line":{"color":"rgba(175,154,200,1)"}},"textfont":{"color":"rgba(175,154,200,1)"},"error_y":{"color":"rgba(175,154,200,1)"},"error_x":{"color":"rgba(175,154,200,1)"},"xaxis":"x","yaxis":"y","frame":null},{"x":["2020","2019","2018","2017","2016","2015","2014","2013","2006","2008","2011","2009","2007","2012","2010","2005","2004","2003","2002","2001","2021"],"y":[2108,177,171,165,151,146,127,80,70,59,59,55,53,48,46,36,35,31,19,18,1],"type":"bar","name":"germany","marker":{"color":"rgba(226,148,184,1)","line":{"color":"rgba(226,148,184,1)"}},"textfont":{"color":"rgba(226,148,184,1)"},"error_y":{"color":"rgba(226,148,184,1)"},"error_x":{"color":"rgba(226,148,184,1)"},"xaxis":"x","yaxis":"y","frame":null},{"x":["2020","2019","2018","2016","2017","2014","2015","2013","2010","2011","2012","2008","2009","2006","2004","2007","2005","2021","2003","2001","2002"],"y":[3199,125,91,88,88,82,65,54,32,31,30,24,18,10,9,9,8,8,5,4,1],"type":"bar","name":"india","marker":{"color":"rgba(176,208,99,1)","line":{"color":"rgba(176,208,99,1)"}},"textfont":{"color":"rgba(176,208,99,1)"},"error_y":{"color":"rgba(176,208,99,1)"},"error_x":{"color":"rgba(176,208,99,1)"},"xaxis":"x","yaxis":"y","frame":null},{"x":["2020","2019","2018","2016","2017","2015","2014","2013","2012","2011","2008","2005","2009","2007","2006","2010","2004","2003","2001","2002","2021"],"y":[5933,131,115,111,110,94,69,48,43,41,37,34,33,32,31,31,24,18,9,8,5],"type":"bar","name":"italy","marker":{"color":"rgba(227,217,62,1)","line":{"color":"rgba(227,217,62,1)"}},"textfont":{"color":"rgba(227,217,62,1)"},"error_y":{"color":"rgba(227,217,62,1)"},"error_x":{"color":"rgba(227,217,62,1)"},"xaxis":"x","yaxis":"y","frame":null},{"x":["2020","2019","2018","2016","2015","2017","2014","2012","2013","2008","2011","2009","2010","2007","2005","2006","2003","2004","2002","2001","2021"],"y":[2014,110,98,87,79,76,63,44,44,38,34,31,25,19,18,18,17,14,10,8,5],"type":"bar","name":"spain","marker":{"color":"rgba(245,207,100,1)","line":{"color":"rgba(245,207,100,1)"}},"textfont":{"color":"rgba(245,207,100,1)"},"error_y":{"color":"rgba(245,207,100,1)"},"error_x":{"color":"rgba(245,207,100,1)"},"xaxis":"x","yaxis":"y","frame":null},{"x":["2020","2019","2015","2017","2018","2016","2014","2013","2009","2012","2011","2010","2008","2006","2007","2005","2004","2003","2001","2002","2021"],"y":[6058,287,252,229,206,201,175,125,101,90,89,87,85,81,74,72,68,56,22,20,10],"type":"bar","name":"united kingdom","marker":{"color":"rgba(219,192,155,1)","line":{"color":"rgba(219,192,155,1)"}},"textfont":{"color":"rgba(219,192,155,1)"},"error_y":{"color":"rgba(219,192,155,1)"},"error_x":{"color":"rgba(219,192,155,1)"},"xaxis":"x","yaxis":"y","frame":null},{"x":["2020","2019","2018","2017","2015","2016","2014","2013","2010","2011","2012","2009","2008","2006","2007","2005","2004","2003","2001","2002","2021"],"y":[10670,803,753,749,739,729,632,608,570,555,554,538,505,465,411,395,370,228,158,130,20],"type":"bar","name":"united states","marker":{"color":"rgba(179,179,179,1)","line":{"color":"rgba(179,179,179,1)"}},"textfont":{"color":"rgba(179,179,179,1)"},"error_y":{"color":"rgba(179,179,179,1)"},"error_x":{"color":"rgba(179,179,179,1)"},"xaxis":"x","yaxis":"y","frame":null}],"highlight":{"on":"plotly_click","persistent":false,"dynamic":false,"selectize":false,"opacityDim":0.20000000000000001,"selected":{"opacity":1},"debounce":0},"shinyEvents":["plotly_hover","plotly_click","plotly_selected","plotly_relayout","plotly_brushed","plotly_brushing","plotly_clickannotation","plotly_doubleclick","plotly_deselect","plotly_afterplot","plotly_sunburstclick"],"base_url":"https://plot.ly"},"evals":[],"jsHooks":[]}</script>
+<div class="plotly html-widget html-fill-item" id="htmlwidget-c8f67bcd1e469433d165" style="width:100%;height:400px;"></div>
+<script type="application/json" data-for="htmlwidget-c8f67bcd1e469433d165">{"x":{"visdat":{"10d4f6b81c704":["function () ","plotlyVisDat"]},"cur_data":"10d4f6b81c704","attrs":{"10d4f6b81c704":{"x":{},"y":{},"color":{},"alpha_stroke":1,"sizes":[10,100],"spans":[1,20],"type":"bar"}},"layout":{"margin":{"b":40,"l":60,"t":25,"r":10},"yaxis":{"domain":[0,1],"automargin":true,"title":"Count","type":"log"},"barmode":"stack","xaxis":{"domain":[0,1],"automargin":true,"title":"year_pub","type":"category","categoryorder":"array","categoryarray":["2001","2002","2003","2004","2005","2006","2007","2008","2009","2010","2011","2012","2013","2014","2015","2016","2017","2018","2019","2020","2021"]},"hovermode":"closest","showlegend":true},"source":"A","config":{"modeBarButtonsToAdd":["hoverclosest","hovercompare"],"showSendToCloud":false},"data":[{"x":["2020","2019","2018","2015","2017","2016","2014","2013","2009","2011","2008","2012","2007","2006","2010","2005","2004","2003","2002","2021","2001"],"y":[2058,137,127,120,115,114,96,71,51,45,43,42,39,32,26,25,21,10,4,3,2],"type":"bar","name":"australia","marker":{"color":"rgba(102,194,165,1)","line":{"color":"rgba(102,194,165,1)"}},"textfont":{"color":"rgba(102,194,165,1)"},"error_y":{"color":"rgba(102,194,165,1)"},"error_x":{"color":"rgba(102,194,165,1)"},"xaxis":"x","yaxis":"y","frame":null},{"x":["2020","2019","2016","2018","2015","2017","2014","2013","2012","2006","2008","2004","2009","2010","2011","2007","2005","2003","2001","2002","2021"],"y":[2342,172,136,134,130,120,113,90,73,72,71,70,70,64,64,62,61,45,16,13,4],"type":"bar","name":"canada","marker":{"color":"rgba(228,156,113,1)","line":{"color":"rgba(228,156,113,1)"}},"textfont":{"color":"rgba(228,156,113,1)"},"error_y":{"color":"rgba(228,156,113,1)"},"error_x":{"color":"rgba(228,156,113,1)"},"xaxis":"x","yaxis":"y","frame":null},{"x":["2020","2019","2018","2017","2016","2015","2014","2013","2010","2004","2005","2012","2009","2011","2006","2007","2008","2003","2021"],"y":[7894,739,593,568,532,516,393,317,222,186,182,172,171,165,164,156,145,102,25],"type":"bar","name":"china","marker":{"color":"rgba(201,152,157,1)","line":{"color":"rgba(201,152,157,1)"}},"textfont":{"color":"rgba(201,152,157,1)"},"error_y":{"color":"rgba(201,152,157,1)"},"error_x":{"color":"rgba(201,152,157,1)"},"xaxis":"x","yaxis":"y","frame":null},{"x":["2020","2018","2019","2016","2017","2015","2014","2013","2009","2011","2007","2010","2012","2008","2005","2006","2004","2003","2001","2002","2021"],"y":[2639,158,157,148,135,130,127,86,57,54,46,44,43,41,39,36,32,17,12,12,4],"type":"bar","name":"france","marker":{"color":"rgba(175,154,200,1)","line":{"color":"rgba(175,154,200,1)"}},"textfont":{"color":"rgba(175,154,200,1)"},"error_y":{"color":"rgba(175,154,200,1)"},"error_x":{"color":"rgba(175,154,200,1)"},"xaxis":"x","yaxis":"y","frame":null},{"x":["2020","2019","2018","2017","2016","2015","2014","2013","2006","2008","2011","2009","2007","2012","2010","2005","2004","2003","2002","2001","2021"],"y":[2108,177,171,165,151,146,127,80,70,59,59,55,53,48,46,36,35,31,19,18,1],"type":"bar","name":"germany","marker":{"color":"rgba(226,148,184,1)","line":{"color":"rgba(226,148,184,1)"}},"textfont":{"color":"rgba(226,148,184,1)"},"error_y":{"color":"rgba(226,148,184,1)"},"error_x":{"color":"rgba(226,148,184,1)"},"xaxis":"x","yaxis":"y","frame":null},{"x":["2020","2019","2018","2016","2017","2014","2015","2013","2010","2011","2012","2008","2009","2006","2004","2007","2005","2021","2003","2001","2002"],"y":[3199,125,91,88,88,82,65,54,32,31,30,24,18,10,9,9,8,8,5,4,1],"type":"bar","name":"india","marker":{"color":"rgba(176,208,99,1)","line":{"color":"rgba(176,208,99,1)"}},"textfont":{"color":"rgba(176,208,99,1)"},"error_y":{"color":"rgba(176,208,99,1)"},"error_x":{"color":"rgba(176,208,99,1)"},"xaxis":"x","yaxis":"y","frame":null},{"x":["2020","2019","2018","2016","2017","2015","2014","2013","2012","2011","2008","2005","2009","2007","2006","2010","2004","2003","2001","2002","2021"],"y":[5933,131,115,111,110,94,69,48,43,41,37,34,33,32,31,31,24,18,9,8,5],"type":"bar","name":"italy","marker":{"color":"rgba(227,217,62,1)","line":{"color":"rgba(227,217,62,1)"}},"textfont":{"color":"rgba(227,217,62,1)"},"error_y":{"color":"rgba(227,217,62,1)"},"error_x":{"color":"rgba(227,217,62,1)"},"xaxis":"x","yaxis":"y","frame":null},{"x":["2020","2019","2018","2016","2015","2017","2014","2012","2013","2008","2011","2009","2010","2007","2005","2006","2003","2004","2002","2001","2021"],"y":[2014,110,98,87,79,76,63,44,44,38,34,31,25,19,18,18,17,14,10,8,5],"type":"bar","name":"spain","marker":{"color":"rgba(245,207,100,1)","line":{"color":"rgba(245,207,100,1)"}},"textfont":{"color":"rgba(245,207,100,1)"},"error_y":{"color":"rgba(245,207,100,1)"},"error_x":{"color":"rgba(245,207,100,1)"},"xaxis":"x","yaxis":"y","frame":null},{"x":["2020","2019","2015","2017","2018","2016","2014","2013","2009","2012","2011","2010","2008","2006","2007","2005","2004","2003","2001","2002","2021"],"y":[6058,287,252,229,206,201,175,125,101,90,89,87,85,81,74,72,68,56,22,20,10],"type":"bar","name":"united kingdom","marker":{"color":"rgba(219,192,155,1)","line":{"color":"rgba(219,192,155,1)"}},"textfont":{"color":"rgba(219,192,155,1)"},"error_y":{"color":"rgba(219,192,155,1)"},"error_x":{"color":"rgba(219,192,155,1)"},"xaxis":"x","yaxis":"y","frame":null},{"x":["2020","2019","2018","2017","2015","2016","2014","2013","2010","2011","2012","2009","2008","2006","2007","2005","2004","2003","2001","2002","2021"],"y":[10670,803,753,749,739,729,632,608,570,555,554,538,505,465,411,395,370,228,158,130,20],"type":"bar","name":"united states","marker":{"color":"rgba(179,179,179,1)","line":{"color":"rgba(179,179,179,1)"}},"textfont":{"color":"rgba(179,179,179,1)"},"error_y":{"color":"rgba(179,179,179,1)"},"error_x":{"color":"rgba(179,179,179,1)"},"xaxis":"x","yaxis":"y","frame":null}],"highlight":{"on":"plotly_click","persistent":false,"dynamic":false,"selectize":false,"opacityDim":0.20000000000000001,"selected":{"opacity":1},"debounce":0},"shinyEvents":["plotly_hover","plotly_click","plotly_selected","plotly_relayout","plotly_brushed","plotly_brushing","plotly_clickannotation","plotly_doubleclick","plotly_deselect","plotly_afterplot","plotly_sunburstclick"],"base_url":"https://plot.ly"},"evals":[],"jsHooks":[]}</script>
 </div>
 </div>
 

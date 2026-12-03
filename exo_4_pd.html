@@ -11,7 +11,7 @@
 
 
 
-<title>Dplyr</title>
+<title>Pandas</title>
 
 <script src="site_libs/header-attrs-2.30/header-attrs.js"></script>
 <script src="site_libs/jquery-3.6.0/jquery-3.6.0.min.js"></script>
@@ -355,7 +355,7 @@ div.tocify {
 
 
 
-<h1 class="title toc-ignore">Dplyr</h1>
+<h1 class="title toc-ignore">Pandas</h1>
 
 </div>
 
@@ -367,47 +367,54 @@ div.python pre { background-color: #e9f7f5
 <style>
 div.r pre { background-color: #fff5fd; }
 </style>
-<p><a href="5_Data_Analysis_R.html">Go back to chapter 4</a></p>
+<p><a href="6_Data_Analysis_Py.html">Go back to chapter 5</a></p>
 <div id="import-datasets" class="section level1" number="1">
 <h1><span class="header-section-number">1</span> Import datasets</h1>
 <div class="python">
-<pre class="python"><code>import pandas as pd
+<pre class="python"><code># Python pandas
+import pandas as pd
 import numpy as np
 import time
 import re
 import seaborn as sns
 import plotly.express as px
 
+# Import the two datasets using pandas&#39; read_csv function
 t = time.time()
 table_1 = pd.read_csv(&#39;data/table_1.csv&#39;)
 table_2 = pd.read_csv(&#39;data/table_2.csv&#39;)
 cities = pd.read_csv(&#39;data/cities_loc.csv&#39;)
 time.time() - t</code></pre>
-<pre><code>## 0.2697300910949707</code></pre>
+<pre><code>## 0.2655751705169678</code></pre>
+</div>
+</div>
 <div id="clean" class="section level1" number="2">
 <h1><span class="header-section-number">2</span> Clean</h1>
 <p>Remove articles with no pmid and no DOI, and all articles before
 1975</p>
 <div class="python">
-<pre class="python"><code>t = time.time()
+<pre class="python"><code># Python pandas
+
+t = time.time()
 table_1 = table_1.dropna(subset = [&#39;pmid&#39;, &#39;doi&#39;])
+
+table_2 = table_2[table_2.year_pub &gt; 1975].dropna(subset = [&#39;pmid&#39;])
 time.time() - t</code></pre>
-<pre><code>## 0.008218765258789062</code></pre>
-<pre class="python"><code>t = time.time()
-table_2 = table_2[table_2.year_pub &gt; 1975].dropna(subset = [&#39;pmid&#39;]) 
-time.time() - t</code></pre>
-<pre><code>## 0.009730100631713867</code></pre>
+<pre><code>## 0.019004106521606445</code></pre>
 </div>
 </div>
 <div id="merge" class="section level1" number="3">
 <h1><span class="header-section-number">3</span> Merge</h1>
 <p>Merge the two datasets, pmid is unique for each paper</p>
 <div class="python">
-<pre class="python"><code>t = time.time()
+<pre class="python"><code># Python pandas
+t = time.time()
 final_table = table_1.merge(table_2, how = &#39;inner&#39;, on = &#39;pmid&#39;)
 time.time() - t</code></pre>
-<pre><code>## 0.011265993118286133</code></pre>
-<pre class="python"><code>final_table</code></pre>
+<pre><code>## 0.009913206100463867</code></pre>
+<pre class="python"><code># same as na.omit in R: drop the paper with an empty title (&quot; &quot; is read as NA by readr)
+final_table = final_table[final_table.title.str.strip() != &#39;&#39;]
+final_table</code></pre>
 <div>
 <style scoped>
     .dataframe tbody tr th:only-of-type {
@@ -608,7 +615,7 @@ time.time() - t</code></pre>
     </tr>
   </tbody>
 </table>
-<p>108722 rows × 12 columns</p>
+<p>108721 rows × 12 columns</p>
 </div>
 </div>
 </div>
@@ -616,58 +623,15 @@ time.time() - t</code></pre>
 <h1><span class="header-section-number">4</span> Number of authors</h1>
 <p>Create a new variable with the number of authors for each paper</p>
 <div class="python">
-<pre class="python"><code>t = time.time()
+<pre class="python"><code># Python pandas
+
+t = time.time()
 final_table = final_table.assign(nb_aut = final_table.authors.map(lambda aut: len(re.findall(&#39;&lt;AUTHOR&gt;&#39;,str(aut)))))
-time.time() - t </code></pre>
-<pre><code>## 0.08449530601501465</code></pre>
-<pre class="python"><code>print(final_table[[&#39;pmid&#39;,&#39;nb_aut&#39;]])</code></pre>
-<pre><code>##               pmid  nb_aut
-## 0       32837036.0       1
-## 1       32196410.0       4
-## 2       32778421.0       4
-## 3       32730205.0       7
-## 4       32394467.0       6
-## ...            ...     ...
-## 108717  10808380.0       0
-## 108718  22696127.0       1
-## 108719   3368329.0       5
-## 108720  25412402.0      16
-## 108721  21994484.0       1
-## 
-## [108722 rows x 2 columns]</code></pre>
-<pre class="python"><code>t = time.time()
-final_table = final_table[final_table.nb_aut &gt; 0]
 time.time() - t</code></pre>
-<pre><code>## 0.00705409049987793</code></pre>
-</div>
-</div>
-<div id="plot-distribution" class="section level1" number="5">
-<h1><span class="header-section-number">5</span> plot distribution</h1>
-<p>plot distribution for the log(number of authors +1)</p>
-<div class="python">
-<pre class="python"><code>sns.distplot(np.log(final_table.nb_aut +1), hist = False, kde = True,
-                 kde_kws = {&#39;linewidth&#39;: 3})</code></pre>
-<p><img src="exo_4_pd_files/figure-html/unnamed-chunk-5-1.png" width="672" /></p>
-</div>
-</div>
-<div id="search-for-dlmlnn-in-title" class="section level1" number="6">
-<h1><span class="header-section-number">6</span> Search for DL/ML/NN in
-title</h1>
-<p>How many papers contains ‘deep learning’ or ‘machine learning’ and
-‘neural network’ (also with a ‘s’ for neural networks) in their title ?
-Create a binary variable to save this information. What is the mean of
-authors for ML papers and non-ML papers ? Transform has_data and oa into
-binary variable also, what is the share of ML paper that are oa ?</p>
-<div class="python">
-<pre class="python"><code>t = time.time()
-final_table[&#39;title&#39;] = final_table.title.str.lower()
-final_table = final_table.assign(
-    ML = np.where(final_table.title.str.contains(&#39;deep learning|machine learning|neural networks?&#39;),1,0),
-    has_data = np.where(final_table.has_data == &#39;Y&#39;,1,0),
-    oa = np.where(final_table.oa == &#39;Y&#39;,1,0))
-time.time() - t</code></pre>
-<pre><code>## 0.09448003768920898</code></pre>
-<pre class="python"><code>final_table</code></pre>
+<pre><code>## 0.08229613304138184</code></pre>
+<pre class="python"><code>final_table = final_table[final_table.nb_aut &gt; 0]
+
+final_table[[&#39;pmid&#39;,&#39;nb_aut&#39;]]</code></pre>
 <div>
 <style scoped>
     .dataframe tbody tr th:only-of-type {
@@ -687,213 +651,101 @@ time.time() - t</code></pre>
     <tr style="text-align: right;">
       <th></th>
       <th>pmid</th>
-      <th>doi</th>
-      <th>title</th>
-      <th>source</th>
-      <th>language</th>
-      <th>pubtype</th>
-      <th>pubmodel</th>
-      <th>authors</th>
-      <th>year_pub</th>
-      <th>has_data</th>
-      <th>oa</th>
-      <th>cited</th>
       <th>nb_aut</th>
-      <th>ML</th>
     </tr>
   </thead>
   <tbody>
     <tr>
       <th>0</th>
       <td>32837036.0</td>
-      <td>10.1007/s12291-020-00919-0</td>
-      <td>the pathophysiology, diagnosis and treatment o...</td>
-      <td>MED</td>
-      <td>eng</td>
-      <td>{"pubType": ["review-article", "Review", "Jour...</td>
-      <td>"Print-Electronic"</td>
-      <td>&lt;AUTHOR&gt; Das SK Subir Kumar Das&lt;AFFILIATION&gt;De...</td>
-      <td>2020.0</td>
-      <td>0</td>
       <td>1</td>
-      <td>0</td>
-      <td>1</td>
-      <td>0</td>
     </tr>
     <tr>
       <th>1</th>
       <td>32196410.0</td>
-      <td>10.1080/22221751.2020.1746199</td>
-      <td>hypothesis for potential pathogenesis of sars-...</td>
-      <td>MED</td>
-      <td>eng</td>
-      <td>{"pubType": ["review-article", "Journal Articl...</td>
-      <td>"Print"</td>
-      <td>&lt;AUTHOR&gt; Lin L Ling Lin&lt;AFFILIATION&gt;Department...</td>
-      <td>2020.0</td>
-      <td>0</td>
-      <td>1</td>
-      <td>61</td>
       <td>4</td>
-      <td>0</td>
     </tr>
     <tr>
       <th>2</th>
       <td>32778421.0</td>
-      <td>10.1016/j.jiph.2020.07.011</td>
-      <td>the outbreak of the novel severe acute respira...</td>
-      <td>MED</td>
-      <td>eng</td>
-      <td>{"pubType": ["review-article", "Review", "Jour...</td>
-      <td>"Print-Electronic"</td>
-      <td>&lt;AUTHOR&gt; Bchetnia M Mbarka Bchetnia&lt;AFFILIATIO...</td>
-      <td>2020.0</td>
-      <td>0</td>
-      <td>1</td>
-      <td>0</td>
       <td>4</td>
-      <td>0</td>
     </tr>
     <tr>
       <th>3</th>
       <td>32730205.0</td>
-      <td>10.1016/j.ijsu.2020.07.032</td>
-      <td>a comparative overview of covid-19, mers and s...</td>
-      <td>MED</td>
-      <td>eng</td>
-      <td>{"pubType": ["review-article", "Review", "Jour...</td>
-      <td>"Print-Electronic"</td>
-      <td>&lt;AUTHOR&gt; Liu J Jie Liu&lt;AFFILIATION&gt;Department ...</td>
-      <td>2020.0</td>
-      <td>0</td>
-      <td>1</td>
-      <td>0</td>
       <td>7</td>
-      <td>0</td>
     </tr>
     <tr>
       <th>4</th>
       <td>32394467.0</td>
-      <td>10.1002/jcp.29785</td>
-      <td>a global treatments for coronaviruses includin...</td>
-      <td>MED</td>
-      <td>eng</td>
-      <td>{"pubType": ["review-article", "Review", "Jour...</td>
-      <td>"Print-Electronic"</td>
-      <td>&lt;AUTHOR&gt; Yousefi B Bahman Yousefi&lt;AFFILIATION&gt;...</td>
-      <td>2020.0</td>
-      <td>0</td>
-      <td>1</td>
-      <td>1</td>
       <td>6</td>
-      <td>0</td>
     </tr>
     <tr>
       <th>...</th>
-      <td>...</td>
-      <td>...</td>
-      <td>...</td>
-      <td>...</td>
-      <td>...</td>
-      <td>...</td>
-      <td>...</td>
-      <td>...</td>
-      <td>...</td>
-      <td>...</td>
-      <td>...</td>
-      <td>...</td>
       <td>...</td>
       <td>...</td>
     </tr>
     <tr>
       <th>108712</th>
       <td>7704896.0</td>
-      <td>10.1128/cmr.8.1.87-112.1995</td>
-      <td>feline immunodeficiency virus: an interesting ...</td>
-      <td>MED</td>
-      <td>eng</td>
-      <td>{"pubType": ["Research Support, Non-U.S. Gov't...</td>
-      <td>"Print"</td>
-      <td>&lt;AUTHOR&gt; Bendinelli M M Bendinelli&lt;AFFILIATION...</td>
-      <td>1995.0</td>
-      <td>0</td>
-      <td>0</td>
-      <td>208</td>
       <td>9</td>
-      <td>0</td>
     </tr>
     <tr>
       <th>108718</th>
       <td>22696127.0</td>
-      <td>10.1007/s13244-012-0153-4</td>
-      <td>ecr 2012 book of abstracts - a - postergraduat...</td>
-      <td>MED</td>
-      <td>eng</td>
-      <td>{"pubType": ["calendar", "Journal Article"]}</td>
-      <td>"Print"</td>
-      <td>&lt;AUTHOR&gt;&lt;AFFILIATION&gt;None</td>
-      <td>2012.0</td>
-      <td>0</td>
       <td>1</td>
-      <td>2</td>
-      <td>1</td>
-      <td>0</td>
     </tr>
     <tr>
       <th>108719</th>
       <td>3368329.0</td>
-      <td>10.1093/nar/16.suppl.r315</td>
-      <td>codon usage tabulated from the genbank genetic...</td>
-      <td>MED</td>
-      <td>eng</td>
-      <td>{"pubType": ["Comparative Study", "Research Su...</td>
-      <td>"Print"</td>
-      <td>&lt;AUTHOR&gt; Aota S S Aota&lt;AFFILIATION&gt;National In...</td>
-      <td>1988.0</td>
-      <td>0</td>
-      <td>0</td>
-      <td>90</td>
       <td>5</td>
-      <td>0</td>
     </tr>
     <tr>
       <th>108720</th>
       <td>25412402.0</td>
-      <td>10.1002/14651858.cd000011.pub4</td>
-      <td>interventions for enhancing medication adherence.</td>
-      <td>MED</td>
-      <td>eng</td>
-      <td>{"pubType": ["Meta-Analysis", "Research Suppor...</td>
-      <td>"Electronic"</td>
-      <td>&lt;AUTHOR&gt; Nieuwlaat R Robby Nieuwlaat&lt;AFFILIATI...</td>
-      <td>2014.0</td>
-      <td>0</td>
-      <td>0</td>
-      <td>222</td>
       <td>16</td>
-      <td>0</td>
     </tr>
     <tr>
       <th>108721</th>
       <td>21994484.0</td>
-      <td>10.1007/s13225-011-0088-y</td>
-      <td>european species of hypocrea part ii: species ...</td>
-      <td>MED</td>
-      <td>eng</td>
-      <td>{"pubType": ["research-article", "Journal Arti...</td>
-      <td>"Print"</td>
-      <td>&lt;AUTHOR&gt; Jaklitsch WM Walter M Jaklitsch&lt;AFFIL...</td>
-      <td>2011.0</td>
       <td>1</td>
-      <td>1</td>
-      <td>44</td>
-      <td>1</td>
-      <td>0</td>
     </tr>
   </tbody>
 </table>
-<p>107104 rows × 14 columns</p>
+<p>107103 rows × 2 columns</p>
 </div>
+</div>
+</div>
+<div id="plot-distribution" class="section level1" number="5">
+<h1><span class="header-section-number">5</span> plot distribution</h1>
+<p>plot distribution for the log(number of authors +1)</p>
+<div class="python">
+<pre class="python"><code># Python
+
+sns.distplot(np.log(final_table.nb_aut +1), hist = False, kde = True,
+                 kde_kws = {&#39;linewidth&#39;: 3})</code></pre>
+<p><img src="exo_4_pd_files/figure-html/unnamed-chunk-5-1.png" width="672" /></p>
+</div>
+</div>
+<div id="search-for-dlmlnn-in-title" class="section level1" number="6">
+<h1><span class="header-section-number">6</span> Search for DL/ML/NN in
+title</h1>
+<p>How many papers contains ‘deep learning’ or ‘machine learning’ and
+‘neural network’ (also with a ‘s’ for neural networks) in their title ?
+Create a binary variable to save this information. What is the mean of
+authors for ML papers and non-ML papers ? Transform has_data and oa into
+binary variable also, what is the share of ML paper that are oa ?</p>
+<div class="python">
+<pre class="python"><code># Python pandas
+
+t = time.time()
+final_table[&#39;title&#39;] = final_table.title.str.lower()
+final_table = final_table.assign(
+    ML = np.where(final_table.title.str.contains(&#39;deep learning|machine learning|neural networks?&#39;),1,0),
+    has_data = np.where(final_table.has_data == &#39;Y&#39;,1,0),
+    oa = np.where(final_table.oa == &#39;Y&#39;,1,0))
+time.time() - t</code></pre>
+<pre><code>## 0.0918428897857666</code></pre>
 <pre class="python"><code>np.sum(final_table.ML)</code></pre>
 <pre><code>## np.int64(222)</code></pre>
 <pre class="python"><code>np.sum(final_table.oa)</code></pre>
@@ -932,8 +784,8 @@ time.time() - t</code></pre>
   <tbody>
     <tr>
       <th>0</th>
-      <td>5.772328</td>
-      <td>0.726680</td>
+      <td>5.772289</td>
+      <td>0.726687</td>
     </tr>
     <tr>
       <th>1</th>
@@ -949,10 +801,11 @@ time.time() - t</code></pre>
 <h1><span class="header-section-number">7</span> Clean up pub_type</h1>
 <p>Clean up pub_type, for simplicity just get the first type</p>
 <div class="python">
-<pre class="python"><code>t = time.time()
-final_table[&#39;pub_type&#39;] = final_table.pubtype.map(lambda pubtype: re.findall(&#39;\[\&quot;(.*?)\&quot;&#39;,pubtype)[0])
+<pre class="python"><code># Python pandas
+t = time.time()
+final_table[&#39;pub_type&#39;] = final_table.pubtype.map(lambda pubtype: re.findall(r&#39;\[\&quot;(.*?)\&quot;&#39;,pubtype)[0])
 time.time() - t</code></pre>
-<pre><code>## 0.0362398624420166</code></pre>
+<pre><code>## 0.03405594825744629</code></pre>
 <pre class="python"><code>final_table[[&#39;pubtype&#39;,&#39;pub_type&#39;]]</code></pre>
 <div>
 <style scoped>
@@ -1034,7 +887,7 @@ time.time() - t</code></pre>
     </tr>
   </tbody>
 </table>
-<p>107104 rows × 2 columns</p>
+<p>107103 rows × 2 columns</p>
 </div>
 </div>
 </div>
@@ -1044,7 +897,10 @@ citation</h1>
 <p>What is the pub type with the highest mean/sd of citation ? (use
 cited and the cleaned pub_type)</p>
 <div class="python">
-<pre class="python"><code>final_table.groupby(&#39;pub_type&#39;).agg({&#39;cited&#39;:np.mean}).sort_values(&#39;cited&#39;,ascending = False)</code></pre>
+<pre class="python"><code># Python pandas
+
+final_table.groupby(&#39;pub_type&#39;).agg(mean = (&#39;cited&#39;, np.mean),
+                                    sd = (&#39;cited&#39;, lambda x : np.std(x,ddof = 1))).sort_values(&#39;mean&#39;, ascending = False)</code></pre>
 <div>
 <style scoped>
     .dataframe tbody tr th:only-of-type {
@@ -1063,10 +919,12 @@ cited and the cleaned pub_type)</p>
   <thead>
     <tr style="text-align: right;">
       <th></th>
-      <th>cited</th>
+      <th>mean</th>
+      <th>sd</th>
     </tr>
     <tr>
       <th>pub_type</th>
+      <th></th>
       <th></th>
     </tr>
   </thead>
@@ -1074,52 +932,64 @@ cited and the cleaned pub_type)</p>
     <tr>
       <th>Consensus Development Conference</th>
       <td>94.128205</td>
+      <td>392.044048</td>
     </tr>
     <tr>
       <th>Research Support, American Recovery and Reinvestment Act</th>
       <td>64.416667</td>
+      <td>77.222769</td>
     </tr>
     <tr>
       <th>Research Support, U.S. Gov't, P.H.S.</th>
       <td>53.980543</td>
+      <td>97.102551</td>
     </tr>
     <tr>
       <th>Research Support, N.I.H., Intramural</th>
       <td>48.481308</td>
+      <td>144.450609</td>
     </tr>
     <tr>
       <th>Clinical Trial, Phase II</th>
       <td>35.285714</td>
+      <td>74.030740</td>
     </tr>
     <tr>
       <th>...</th>
+      <td>...</td>
       <td>...</td>
     </tr>
     <tr>
       <th>Webcast</th>
       <td>0.000000</td>
+      <td>0.000000</td>
     </tr>
     <tr>
       <th>Addresses</th>
       <td>0.000000</td>
+      <td>NaN</td>
     </tr>
     <tr>
       <th>Technical Report</th>
+      <td>0.000000</td>
       <td>0.000000</td>
     </tr>
     <tr>
       <th>Twin Study</th>
       <td>0.000000</td>
+      <td>NaN</td>
     </tr>
     <tr>
       <th>Portrait</th>
       <td>0.000000</td>
+      <td>0.000000</td>
     </tr>
   </tbody>
 </table>
-<p>83 rows × 1 columns</p>
+<p>83 rows × 2 columns</p>
 </div>
-<pre class="python"><code>final_table.groupby(&#39;pub_type&#39;).agg({&#39;cited&#39;:lambda x : np.std(x,ddof = 1)}).sort_values(&#39;cited&#39;,ascending = False)</code></pre>
+<pre class="python"><code>final_table.groupby(&#39;pub_type&#39;).agg(mean = (&#39;cited&#39;, np.mean),
+                                    sd = (&#39;cited&#39;, lambda x : np.std(x,ddof = 1))).sort_values(&#39;sd&#39;, ascending = False)</code></pre>
 <div>
 <style scoped>
     .dataframe tbody tr th:only-of-type {
@@ -1138,61 +1008,74 @@ cited and the cleaned pub_type)</p>
   <thead>
     <tr style="text-align: right;">
       <th></th>
-      <th>cited</th>
+      <th>mean</th>
+      <th>sd</th>
     </tr>
     <tr>
       <th>pub_type</th>
+      <th></th>
       <th></th>
     </tr>
   </thead>
   <tbody>
     <tr>
       <th>Consensus Development Conference</th>
+      <td>94.128205</td>
       <td>392.044048</td>
     </tr>
     <tr>
       <th>Research Support, N.I.H., Intramural</th>
+      <td>48.481308</td>
       <td>144.450609</td>
     </tr>
     <tr>
       <th>Research Support, U.S. Gov't, P.H.S.</th>
+      <td>53.980543</td>
       <td>97.102551</td>
     </tr>
     <tr>
       <th>editorial</th>
+      <td>7.276549</td>
       <td>90.848164</td>
     </tr>
     <tr>
       <th>Clinical Conference</th>
+      <td>30.375000</td>
       <td>84.303766</td>
     </tr>
     <tr>
       <th>...</th>
       <td>...</td>
+      <td>...</td>
     </tr>
     <tr>
       <th>Equivalence Trial</th>
+      <td>0.000000</td>
       <td>NaN</td>
     </tr>
     <tr>
       <th>Personal Narratives</th>
+      <td>0.000000</td>
       <td>NaN</td>
     </tr>
     <tr>
       <th>Twin Study</th>
+      <td>0.000000</td>
       <td>NaN</td>
     </tr>
     <tr>
       <th>Validation Studies</th>
+      <td>1.000000</td>
       <td>NaN</td>
     </tr>
     <tr>
       <th>obituary</th>
+      <td>0.000000</td>
       <td>NaN</td>
     </tr>
   </tbody>
 </table>
-<p>83 rows × 1 columns</p>
+<p>83 rows × 2 columns</p>
 </div>
 </div>
 </div>
@@ -1205,19 +1088,20 @@ information in an other tibble by keep only pmid and authors, get the
 country for each author from the loc_cities.csv. You may want to
 separate rows for each authors to get all countries involved in the
 paper,if an authors have multiple affiliations, take the first one.</p>
+<p>Separate the authors of each paper into one row per author:</p>
 <div class="python">
-<pre class="python"><code>countries = list(cities.country.str.lower().drop_duplicates())
+<pre class="python"><code># Python pandas
 
-countries_pd = final_table[[&#39;pmid&#39;, &#39;authors&#39;]]
-print(countries_pd[&#39;authors&#39;][0])</code></pre>
-<pre><code>## &lt;AUTHOR&gt; Das SK Subir Kumar Das&lt;AFFILIATION&gt;Department of Biochemistry, College of Medicine and JNM Hospital, WBUHS, Kalyani, Nadia, West Bengal 741235 India.</code></pre>
-<pre class="python"><code>print(countries_pd[&#39;authors&#39;][1])</code></pre>
-<pre><code>## &lt;AUTHOR&gt; Lin L Ling Lin&lt;AFFILIATION&gt;Department of Infectious Diseases, Peking Union Medical College Hospital, Peking Union Medical College, Chinese Academy of Medical Sciences, Beijing, People&#39;s Republic of China.&lt;AUTHOR&gt; Lu L Lianfeng Lu&lt;AFFILIATION&gt;Department of Infectious Diseases, Peking Union Medical College Hospital, Peking Union Medical College, Chinese Academy of Medical Sciences, Beijing, People&#39;s Republic of China.&lt;AUTHOR&gt; Cao W Wei Cao&lt;AFFILIATION&gt;Department of Infectious Diseases, Peking Union Medical College Hospital, Peking Union Medical College, Chinese Academy of Medical Sciences, Beijing, People&#39;s Republic of China.&lt;AUTHOR&gt; Li T Taisheng Li&lt;AFFILIATION&gt;Department of Infectious Diseases, Peking Union Medical College Hospital, Peking Union Medical College, Chinese Academy of Medical Sciences, Beijing, People&#39;s Republic of China. &lt;AFFILIATION&gt;Center for AIDS Research, Chinese Academy of Medical Sciences and Peking Union Medical College, Beijing, People&#39;s Republic of China. &lt;AFFILIATION&gt;Clinical Immunology Center, Chinese Academy of Medical Sciences, Beijing, People&#39;s Republic of China. &lt;AFFILIATION&gt;Tsinghua-Peking Center for Life Sciences, School of Medicine, Tsinghua University, Beijing, People&#39;s Republic of China.</code></pre>
+countries = list(cities.country.str.lower().drop_duplicates())
+
+final_table.authors.iloc[0]</code></pre>
+<pre><code>## &#39;&lt;AUTHOR&gt; Das SK Subir Kumar Das&lt;AFFILIATION&gt;Department of Biochemistry, College of Medicine and JNM Hospital, WBUHS, Kalyani, Nadia, West Bengal 741235 India.&#39;</code></pre>
 <pre class="python"><code>t = time.time()
+countries_pd = final_table[[&#39;pmid&#39;, &#39;authors&#39;]]
 countries_pd = countries_pd.assign(
     authors=countries_pd.authors.str.split(&#39;&lt;AUTHOR&gt;&#39;)).explode(&#39;authors&#39;)
 time.time() - t</code></pre>
-<pre><code>## 0.15635395050048828</code></pre>
+<pre><code>## 0.14738011360168457</code></pre>
 <pre class="python"><code>countries_pd</code></pre>
 <div>
 <style scoped>
@@ -1299,20 +1183,24 @@ time.time() - t</code></pre>
     </tr>
   </tbody>
 </table>
-<p>725407 rows × 2 columns</p>
+<p>725396 rows × 2 columns</p>
 </div>
 </div>
+<p>Remove empty authors and authors without affiliation, keep the first
+affiliation of each author:</p>
 <div class="python">
-<pre class="python"><code>t = time.time()
+<pre class="python"><code># Python pandas
+
+t = time.time()
 countries_pd = countries_pd[(countries_pd.authors != &#39;&#39;)
                                 &amp; (-countries_pd.authors.str.contains(&#39;&lt;AFFILIATION&gt;None&#39;))]
 time.time() - t</code></pre>
-<pre><code>## 0.11890363693237305</code></pre>
+<pre><code>## 0.11081695556640625</code></pre>
 <pre class="python"><code>t = time.time()
 countries_pd = countries_pd.assign(
     authors = countries_pd.authors.map(lambda aff: aff.split(&#39;&lt;AFFILIATION&gt;&#39;)[1])).drop_duplicates(subset=[&#39;pmid&#39;, &#39;authors&#39;])
 time.time() - t</code></pre>
-<pre><code>## 0.19559717178344727</code></pre>
+<pre><code>## 0.19841217994689941</code></pre>
 <pre class="python"><code>countries_pd</code></pre>
 <div>
 <style scoped>
@@ -1394,24 +1282,32 @@ time.time() - t</code></pre>
     </tr>
   </tbody>
 </table>
-<p>291657 rows × 2 columns</p>
+<p>291648 rows × 2 columns</p>
 </div>
 </div>
+<p>Harmonize the country names with cities_loc.csv:</p>
 <div class="python">
-<pre class="python"><code>t = time.time()
+<pre class="python"><code># Python pandas
+t = time.time()
 for abr, name in zip([&#39; USA&#39;, &#39; UK&#39;, &#39; Korea&#39;], [&#39;United States&#39;, &#39;United Kingdom&#39;, &#39;South Korea&#39;]):
     countries_pd.authors = countries_pd.authors.map(lambda aff: re.sub(abr,name,aff))
-    
+
 countries_pd.authors = countries_pd.authors.str.lower()
 time.time() - t</code></pre>
-<pre><code>## 0.34622621536254883</code></pre>
+<pre><code>## 0.33794212341308594</code></pre>
 </div>
+<p>Find the country of each affiliation:</p>
 <div class="python">
-<pre class="python"><code>t = time.time()
-countries_matched = countries_pd.authors.map(lambda aff: [country for country in countries if country in aff])
+<pre class="python"><code># Python pandas
+
+pattern = re.compile(r&#39;\b(&#39; + &#39;|&#39;.join(countries) + r&#39;)\b&#39;)
+t = time.time()
+countries_matched = countries_pd.authors.map(lambda aff: pattern.search(aff))
 countries_pd = countries_pd.assign(country = countries_matched).drop(&#39;authors&#39;, axis = 1)
-countries_pd[&#39;country&#39;] = countries_pd.country.map(lambda x: x[0] if x else &#39;&#39;)
-countries_pd</code></pre>
+countries_pd[&#39;country&#39;] = countries_pd.country.map(lambda x: x.group(1) if x else &#39;&#39;)
+time.time() - t</code></pre>
+<pre><code>## 2.762751817703247</code></pre>
+<pre class="python"><code>countries_pd</code></pre>
 <div>
 <style scoped>
     .dataframe tbody tr th:only-of-type {
@@ -1492,16 +1388,17 @@ countries_pd</code></pre>
     </tr>
   </tbody>
 </table>
-<p>291657 rows × 2 columns</p>
+<p>291648 rows × 2 columns</p>
 </div>
-<pre class="python"><code>time.time() - t</code></pre>
-<pre><code>## 4.512483835220337</code></pre>
 </div>
+<p>Keep each country once per paper, add the publication year and count
+the papers by country and year:</p>
 <div class="python">
-<pre class="python"><code>t = time.time()
+<pre class="python"><code># Python pandas
+t = time.time()
 countries_pd = countries_pd[countries_pd.country != &#39;&#39;].drop_duplicates(subset=[&#39;pmid&#39;, &#39;country&#39;])
 time.time() - t</code></pre>
-<pre><code>## 0.023058176040649414</code></pre>
+<pre><code>## 0.021813154220581055</code></pre>
 <pre class="python"><code>countries_pd</code></pre>
 <div>
 <style scoped>
@@ -1583,12 +1480,12 @@ time.time() - t</code></pre>
     </tr>
   </tbody>
 </table>
-<p>111479 rows × 2 columns</p>
+<p>109147 rows × 2 columns</p>
 </div>
 <pre class="python"><code>t = time.time()
 countries_year = countries_pd.merge(final_table[[&#39;pmid&#39;,&#39;year_pub&#39;]], how = &#39;left&#39;, on = &#39;pmid&#39;)
 time.time() - t</code></pre>
-<pre><code>## 0.00432586669921875</code></pre>
+<pre><code>## 0.0039479732513427734</code></pre>
 <pre class="python"><code>countries_year</code></pre>
 <div>
 <style scoped>
@@ -1651,42 +1548,45 @@ time.time() - t</code></pre>
       <td>...</td>
     </tr>
     <tr>
-      <th>111474</th>
+      <th>109142</th>
       <td>18843651.0</td>
       <td>canada</td>
       <td>2008.0</td>
     </tr>
     <tr>
-      <th>111475</th>
+      <th>109143</th>
       <td>7704896.0</td>
       <td>italy</td>
       <td>1995.0</td>
     </tr>
     <tr>
-      <th>111476</th>
+      <th>109144</th>
       <td>3368329.0</td>
       <td>japan</td>
       <td>1988.0</td>
     </tr>
     <tr>
-      <th>111477</th>
+      <th>109145</th>
       <td>25412402.0</td>
       <td>canada</td>
       <td>2014.0</td>
     </tr>
     <tr>
-      <th>111478</th>
+      <th>109146</th>
       <td>21994484.0</td>
       <td>austria</td>
       <td>2011.0</td>
     </tr>
   </tbody>
 </table>
-<p>111479 rows × 3 columns</p>
+<p>109147 rows × 3 columns</p>
 </div>
-<pre class="python"><code>countries_year = countries_year.groupby([&#39;country&#39;, &#39;year_pub&#39;]).agg(n = (&#39;pmid&#39;, len)).sort_values(&#39;n&#39;, ascending = False)
+<pre class="python"><code>t = time.time()
+countries_year = countries_year.groupby([&#39;country&#39;, &#39;year_pub&#39;]).agg(n = (&#39;pmid&#39;, len)).sort_values(&#39;n&#39;, ascending = False)
 countries_year = countries_year.reset_index()
-countries_year</code></pre>
+time.time() - t</code></pre>
+<pre><code>## 0.012314081192016602</code></pre>
+<pre class="python"><code>countries_year</code></pre>
 <div>
 <style scoped>
     .dataframe tbody tr th:only-of-type {
@@ -1715,31 +1615,31 @@ countries_year</code></pre>
       <th>0</th>
       <td>united states</td>
       <td>2020.0</td>
-      <td>11668</td>
+      <td>10670</td>
     </tr>
     <tr>
       <th>1</th>
       <td>china</td>
       <td>2020.0</td>
-      <td>7888</td>
+      <td>7894</td>
     </tr>
     <tr>
       <th>2</th>
       <td>united kingdom</td>
       <td>2020.0</td>
-      <td>6262</td>
+      <td>6058</td>
     </tr>
     <tr>
       <th>3</th>
       <td>italy</td>
       <td>2020.0</td>
-      <td>5910</td>
+      <td>5933</td>
     </tr>
     <tr>
       <th>4</th>
       <td>india</td>
       <td>2020.0</td>
-      <td>3297</td>
+      <td>3199</td>
     </tr>
     <tr>
       <th>...</th>
@@ -1748,38 +1648,38 @@ countries_year</code></pre>
       <td>...</td>
     </tr>
     <tr>
-      <th>1904</th>
+      <th>1959</th>
+      <td>malta</td>
+      <td>2017.0</td>
+      <td>1</td>
+    </tr>
+    <tr>
+      <th>1960</th>
+      <td>martinique</td>
+      <td>2019.0</td>
+      <td>1</td>
+    </tr>
+    <tr>
+      <th>1961</th>
+      <td>mauritania</td>
+      <td>2019.0</td>
+      <td>1</td>
+    </tr>
+    <tr>
+      <th>1962</th>
       <td>mexico</td>
-      <td>2003.0</td>
+      <td>1994.0</td>
       <td>1</td>
     </tr>
     <tr>
-      <th>1905</th>
-      <td>mexico</td>
-      <td>2005.0</td>
-      <td>1</td>
-    </tr>
-    <tr>
-      <th>1906</th>
-      <td>mexico</td>
-      <td>2010.0</td>
-      <td>1</td>
-    </tr>
-    <tr>
-      <th>1907</th>
-      <td>micronesia</td>
-      <td>2014.0</td>
-      <td>1</td>
-    </tr>
-    <tr>
-      <th>1908</th>
-      <td>lebanon</td>
-      <td>2014.0</td>
+      <th>1963</th>
+      <td>latvia</td>
+      <td>2008.0</td>
       <td>1</td>
     </tr>
   </tbody>
 </table>
-<p>1909 rows × 3 columns</p>
+<p>1964 rows × 3 columns</p>
 </div>
 </div>
 </div>
@@ -1789,18 +1689,36 @@ number="10">
 plotly</h1>
 <p>Select the top 25 of countries involved in coronavirus research since
 2001, plot the evolution on a bar chart with plot_ly</p>
+<p>Useful link:</p>
+<ul>
+<li><a href="https://plotly.com/python/bar-charts/"
+class="uri">https://plotly.com/python/bar-charts/</a></li>
+</ul>
 <div class="python">
-<pre class="python"><code>wide_countries = countries_year.pivot(index=&quot;year_pub&quot;, columns=&quot;country&quot;, values=&quot;n&quot;).reset_index()
+<pre class="python"><code># Python
+wide_countries = countries_year.pivot(index=&quot;year_pub&quot;, columns=&quot;country&quot;, values=&quot;n&quot;).reset_index()
 wide_countries = wide_countries[wide_countries.year_pub &gt; 2000]
 
-countries_to_plot = list(wide_countries.fillna(0).drop(&#39;year_pub&#39;,axis = 1).apply(sum).sort_values(ascending=False).head(10).index)
+countries_top = wide_countries.fillna(0).drop(&#39;year_pub&#39;,axis = 1).apply(sum).sort_values(ascending=False).head(10)
+countries_top</code></pre>
+<pre><code>## country
+## united states     20582.0
+## china             13242.0
+## united kingdom     8388.0
+## italy              6957.0
+## france             4017.0
+## india              3981.0
+## canada             3922.0
+## germany            3655.0
+## australia          3181.0
+## spain              2852.0
+## dtype: float64</code></pre>
+<pre class="python"><code>countries_to_plot = list(countries_top.index)
 
 fig = px.bar(wide_countries, x=&quot;year_pub&quot;, y=countries_to_plot)
 fig.update_yaxes(type=&quot;log&quot;)</code></pre>
 <div style="height:100%; width:100%;">                        <script>window.PlotlyConfig = {MathJaxConfig: 'local'};</script>
-        <script charset="utf-8" src="https://cdn.plot.ly/plotly-4.1.1.min.js" integrity="sha256-O24V1F27f8pb0glCkelh3cVHLNiHAJ5gCaVtq2aNch8=" crossorigin="anonymous"></script>                <div id="8a7d593c-a4c2-458c-97c3-12a4a2bdcfce" class="plotly-graph-div" style="height:100%; width:100%;"></div>            <script>                window.PLOTLYENV=window.PLOTLYENV || {};                                if (document.getElementById("8a7d593c-a4c2-458c-97c3-12a4a2bdcfce")) {                    Plotly.newPlot(                        "8a7d593c-a4c2-458c-97c3-12a4a2bdcfce",                        [{"hovertemplate":"variable=united states\u003cbr\u003eyear_pub=%{x}\u003cbr\u003evalue=%{y}\u003cextra\u003e\u003c\u002fextra\u003e","legendgroup":"united states","marker":{"color":"#636efa","pattern":{"shape":""}},"name":"united states","orientation":"v","showlegend":true,"textposition":"auto","x":{"dtype":"f8","bdata":"AAAAAABEn0AAAAAAAEifQAAAAAAATJ9AAAAAAABQn0AAAAAAAFSfQAAAAAAAWJ9AAAAAAABcn0AAAAAAAGCfQAAAAAAAZJ9AAAAAAABon0AAAAAAAGyfQAAAAAAAcJ9AAAAAAAB0n0AAAAAAAHifQAAAAAAAfJ9AAAAAAACAn0AAAAAAAISfQAAAAAAAiJ9AAAAAAACMn0AAAAAAAJCfQAAAAAAAlJ9A"},"xaxis":"x","y":{"dtype":"f8","bdata":"AAAAAABAZEAAAAAAAMBgQAAAAAAAAG5AAAAAAABweEAAAAAAAHB5QAAAAAAAIH5AAAAAAABAe0AAAAAAAIiAQAAAAAAAUIFAAAAAAACQgkAAAAAAAFiCQAAAAAAAgIJAAAAAAACQhEAAAAAAAPCFQAAAAAAAWIlAAAAAAAD4iEAAAAAAAACJQAAAAAAACIlAAAAAAADYikAAAAAAAMrGQAAAAAAAADVA"},"yaxis":"y","type":"bar"},{"hovertemplate":"variable=china\u003cbr\u003eyear_pub=%{x}\u003cbr\u003evalue=%{y}\u003cextra\u003e\u003c\u002fextra\u003e","legendgroup":"china","marker":{"color":"#EF553B","pattern":{"shape":""}},"name":"china","orientation":"v","showlegend":true,"textposition":"auto","x":{"dtype":"f8","bdata":"AAAAAABEn0AAAAAAAEifQAAAAAAATJ9AAAAAAABQn0AAAAAAAFSfQAAAAAAAWJ9AAAAAAABcn0AAAAAAAGCfQAAAAAAAZJ9AAAAAAABon0AAAAAAAGyfQAAAAAAAcJ9AAAAAAAB0n0AAAAAAAHifQAAAAAAAfJ9AAAAAAACAn0AAAAAAAISfQAAAAAAAiJ9AAAAAAACMn0AAAAAAAJCfQAAAAAAAlJ9A"},"xaxis":"x","y":{"dtype":"f8","bdata":"AAAAAAAA+H8AAAAAAAD4fwAAAAAAQFlAAAAAAADgZ0AAAAAAAMBnQAAAAAAAQGVAAAAAAACgY0AAAAAAAEBiQAAAAAAAYGVAAAAAAAAgbEAAAAAAAOBkQAAAAAAAAGZAAAAAAADwc0AAAAAAAFB4QAAAAAAACIBAAAAAAABogEAAAAAAALCBQAAAAAAAcIJAAAAAAAAYh0AAAAAAANC+QAAAAAAAADlA"},"yaxis":"y","type":"bar"},{"hovertemplate":"variable=united kingdom\u003cbr\u003eyear_pub=%{x}\u003cbr\u003evalue=%{y}\u003cextra\u003e\u003c\u002fextra\u003e","legendgroup":"united kingdom","marker":{"color":"#00cc96","pattern":{"shape":""}},"name":"united kingdom","orientation":"v","showlegend":true,"textposition":"auto","x":{"dtype":"f8","bdata":"AAAAAABEn0AAAAAAAEifQAAAAAAATJ9AAAAAAABQn0AAAAAAAFSfQAAAAAAAWJ9AAAAAAABcn0AAAAAAAGCfQAAAAAAAZJ9AAAAAAABon0AAAAAAAGyfQAAAAAAAcJ9AAAAAAAB0n0AAAAAAAHifQAAAAAAAfJ9AAAAAAACAn0AAAAAAAISfQAAAAAAAiJ9AAAAAAACMn0AAAAAAAJCfQAAAAAAAlJ9A"},"xaxis":"x","y":{"dtype":"f8","bdata":"AAAAAAAANkAAAAAAAAA2QAAAAAAAgE1AAAAAAADAUUAAAAAAAEBSQAAAAAAAgFVAAAAAAACAU0AAAAAAAEBWQAAAAAAAAFpAAAAAAAAAVkAAAAAAAIBXQAAAAAAAAFdAAAAAAADAX0AAAAAAAABnQAAAAAAAcHBAAAAAAACgakAAAAAAAABuQAAAAAAA4GpAAAAAAABgckAAAAAAAHa4QAAAAAAAACRA"},"yaxis":"y","type":"bar"},{"hovertemplate":"variable=italy\u003cbr\u003eyear_pub=%{x}\u003cbr\u003evalue=%{y}\u003cextra\u003e\u003c\u002fextra\u003e","legendgroup":"italy","marker":{"color":"#ab63fa","pattern":{"shape":""}},"name":"italy","orientation":"v","showlegend":true,"textposition":"auto","x":{"dtype":"f8","bdata":"AAAAAABEn0AAAAAAAEifQAAAAAAATJ9AAAAAAABQn0AAAAAAAFSfQAAAAAAAWJ9AAAAAAABcn0AAAAAAAGCfQAAAAAAAZJ9AAAAAAABon0AAAAAAAGyfQAAAAAAAcJ9AAAAAAAB0n0AAAAAAAHifQAAAAAAAfJ9AAAAAAACAn0AAAAAAAISfQAAAAAAAiJ9AAAAAAACMn0AAAAAAAJCfQAAAAAAAlJ9A"},"xaxis":"x","y":{"dtype":"f8","bdata":"AAAAAAAAJEAAAAAAAAAgQAAAAAAAADJAAAAAAAAAOEAAAAAAAIBBQAAAAAAAAD5AAAAAAAAAQEAAAAAAAIBCQAAAAAAAgEBAAAAAAAAAP0AAAAAAAIBEQAAAAAAAgEVAAAAAAAAASEAAAAAAAMBRQAAAAAAAwFdAAAAAAABAXEAAAAAAAEBbQAAAAAAAgFxAAAAAAACAYEAAAAAAABa3QAAAAAAAABRA"},"yaxis":"y","type":"bar"},{"hovertemplate":"variable=india\u003cbr\u003eyear_pub=%{x}\u003cbr\u003evalue=%{y}\u003cextra\u003e\u003c\u002fextra\u003e","legendgroup":"india","marker":{"color":"#FFA15A","pattern":{"shape":""}},"name":"india","orientation":"v","showlegend":true,"textposition":"auto","x":{"dtype":"f8","bdata":"AAAAAABEn0AAAAAAAEifQAAAAAAATJ9AAAAAAABQn0AAAAAAAFSfQAAAAAAAWJ9AAAAAAABcn0AAAAAAAGCfQAAAAAAAZJ9AAAAAAABon0AAAAAAAGyfQAAAAAAAcJ9AAAAAAAB0n0AAAAAAAHifQAAAAAAAfJ9AAAAAAACAn0AAAAAAAISfQAAAAAAAiJ9AAAAAAACMn0AAAAAAAJCfQAAAAAAAlJ9A"},"xaxis":"x","y":{"dtype":"f8","bdata":"AAAAAAAAEEAAAAAAAADwPwAAAAAAABRAAAAAAAAAIkAAAAAAAAAgQAAAAAAAACRAAAAAAAAAIkAAAAAAAAA4QAAAAAAAADJAAAAAAACAQEAAAAAAAAA\u002fQAAAAAAAAD5AAAAAAAAAS0AAAAAAAIBVQAAAAAAAAFFAAAAAAAAAV0AAAAAAAABXQAAAAAAAwFdAAAAAAABAYEAAAAAAAMKpQAAAAAAAACBA"},"yaxis":"y","type":"bar"},{"hovertemplate":"variable=france\u003cbr\u003eyear_pub=%{x}\u003cbr\u003evalue=%{y}\u003cextra\u003e\u003c\u002fextra\u003e","legendgroup":"france","marker":{"color":"#19d3f3","pattern":{"shape":""}},"name":"france","orientation":"v","showlegend":true,"textposition":"auto","x":{"dtype":"f8","bdata":"AAAAAABEn0AAAAAAAEifQAAAAAAATJ9AAAAAAABQn0AAAAAAAFSfQAAAAAAAWJ9AAAAAAABcn0AAAAAAAGCfQAAAAAAAZJ9AAAAAAABon0AAAAAAAGyfQAAAAAAAcJ9AAAAAAAB0n0AAAAAAAHifQAAAAAAAfJ9AAAAAAACAn0AAAAAAAISfQAAAAAAAiJ9AAAAAAACMn0AAAAAAAJCfQAAAAAAAlJ9A"},"xaxis":"x","y":{"dtype":"f8","bdata":"AAAAAAAAJkAAAAAAAAAqQAAAAAAAADFAAAAAAAAAQEAAAAAAAIBDQAAAAAAAAEJAAAAAAAAAR0AAAAAAAABEQAAAAAAAAExAAAAAAACARUAAAAAAAIBKQAAAAAAAAEZAAAAAAADAVUAAAAAAACBgQAAAAAAAwGBAAAAAAAAAYkAAAAAAAABhQAAAAAAAwGNAAAAAAACAY0AAAAAAALSkQAAAAAAAABBA"},"yaxis":"y","type":"bar"},{"hovertemplate":"variable=canada\u003cbr\u003eyear_pub=%{x}\u003cbr\u003evalue=%{y}\u003cextra\u003e\u003c\u002fextra\u003e","legendgroup":"canada","marker":{"color":"#FF6692","pattern":{"shape":""}},"name":"canada","orientation":"v","showlegend":true,"textposition":"auto","x":{"dtype":"f8","bdata":"AAAAAABEn0AAAAAAAEifQAAAAAAATJ9AAAAAAABQn0AAAAAAAFSfQAAAAAAAWJ9AAAAAAABcn0AAAAAAAGCfQAAAAAAAZJ9AAAAAAABon0AAAAAAAGyfQAAAAAAAcJ9AAAAAAAB0n0AAAAAAAHifQAAAAAAAfJ9AAAAAAACAn0AAAAAAAISfQAAAAAAAiJ9AAAAAAACMn0AAAAAAAJCfQAAAAAAAlJ9A"},"xaxis":"x","y":{"dtype":"f8","bdata":"AAAAAAAAMEAAAAAAAAAqQAAAAAAAgEZAAAAAAACAUUAAAAAAAIBOQAAAAAAAAFJAAAAAAAAAT0AAAAAAAMBRQAAAAAAAgFFAAAAAAABAUEAAAAAAAIBPQAAAAAAAgFJAAAAAAABAVkAAAAAAAEBdQAAAAAAAgGBAAAAAAACAYUAAAAAAAIBeQAAAAAAAIGFAAAAAAADAZUAAAAAAAHaiQAAAAAAAABBA"},"yaxis":"y","type":"bar"},{"hovertemplate":"variable=germany\u003cbr\u003eyear_pub=%{x}\u003cbr\u003evalue=%{y}\u003cextra\u003e\u003c\u002fextra\u003e","legendgroup":"germany","marker":{"color":"#B6E880","pattern":{"shape":""}},"name":"germany","orientation":"v","showlegend":true,"textposition":"auto","x":{"dtype":"f8","bdata":"AAAAAABEn0AAAAAAAEifQAAAAAAATJ9AAAAAAABQn0AAAAAAAFSfQAAAAAAAWJ9AAAAAAABcn0AAAAAAAGCfQAAAAAAAZJ9AAAAAAABon0AAAAAAAGyfQAAAAAAAcJ9AAAAAAAB0n0AAAAAAAHifQAAAAAAAfJ9AAAAAAACAn0AAAAAAAISfQAAAAAAAiJ9AAAAAAACMn0AAAAAAAJCfQAAAAAAAlJ9A"},"xaxis":"x","y":{"dtype":"f8","bdata":"AAAAAAAAM0AAAAAAAAA2QAAAAAAAAD9AAAAAAACAQUAAAAAAAABCQAAAAAAAgFFAAAAAAACASkAAAAAAAIBNQAAAAAAAgEtAAAAAAAAAR0AAAAAAAIBNQAAAAAAAAEhAAAAAAAAAVEAAAAAAACBgQAAAAAAA4GJAAAAAAABAY0AAAAAAAMBkQAAAAAAAgGVAAAAAAADAZkAAAAAAANSgQAAAAAAAAPA\u002f"},"yaxis":"y","type":"bar"},{"hovertemplate":"variable=australia\u003cbr\u003eyear_pub=%{x}\u003cbr\u003evalue=%{y}\u003cextra\u003e\u003c\u002fextra\u003e","legendgroup":"australia","marker":{"color":"#FF97FF","pattern":{"shape":""}},"name":"australia","orientation":"v","showlegend":true,"textposition":"auto","x":{"dtype":"f8","bdata":"AAAAAABEn0AAAAAAAEifQAAAAAAATJ9AAAAAAABQn0AAAAAAAFSfQAAAAAAAWJ9AAAAAAABcn0AAAAAAAGCfQAAAAAAAZJ9AAAAAAABon0AAAAAAAGyfQAAAAAAAcJ9AAAAAAAB0n0AAAAAAAHifQAAAAAAAfJ9AAAAAAACAn0AAAAAAAISfQAAAAAAAiJ9AAAAAAACMn0AAAAAAAJCfQAAAAAAAlJ9A"},"xaxis":"x","y":{"dtype":"f8","bdata":"AAAAAAAAAEAAAAAAAAAUQAAAAAAAACRAAAAAAAAANkAAAAAAAAA6QAAAAAAAgEBAAAAAAACAQ0AAAAAAAABGQAAAAAAAgElAAAAAAAAAO0AAAAAAAABHQAAAAAAAAEVAAAAAAAAAUkAAAAAAAIBYQAAAAAAAgF5AAAAAAACAXkAAAAAAAMBcQAAAAAAAYGBAAAAAAABAYUAAAAAAAHagQAAAAAAAAAhA"},"yaxis":"y","type":"bar"},{"hovertemplate":"variable=spain\u003cbr\u003eyear_pub=%{x}\u003cbr\u003evalue=%{y}\u003cextra\u003e\u003c\u002fextra\u003e","legendgroup":"spain","marker":{"color":"#FECB52","pattern":{"shape":""}},"name":"spain","orientation":"v","showlegend":true,"textposition":"auto","x":{"dtype":"f8","bdata":"AAAAAABEn0AAAAAAAEifQAAAAAAATJ9AAAAAAABQn0AAAAAAAFSfQAAAAAAAWJ9AAAAAAABcn0AAAAAAAGCfQAAAAAAAZJ9AAAAAAABon0AAAAAAAGyfQAAAAAAAcJ9AAAAAAAB0n0AAAAAAAHifQAAAAAAAfJ9AAAAAAACAn0AAAAAAAISfQAAAAAAAiJ9AAAAAAACMn0AAAAAAAJCfQAAAAAAAlJ9A"},"xaxis":"x","y":{"dtype":"f8","bdata":"AAAAAAAAIEAAAAAAAAAmQAAAAAAAADFAAAAAAAAALEAAAAAAAAAyQAAAAAAAADJAAAAAAAAAM0AAAAAAAABDQAAAAAAAAD9AAAAAAAAAOUAAAAAAAABBQAAAAAAAAEZAAAAAAAAARkAAAAAAAIBPQAAAAAAAAFRAAAAAAAAAVkAAAAAAAEBTQAAAAAAAgFhAAAAAAACAW0AAAAAAANyfQAAAAAAAABRA"},"yaxis":"y","type":"bar"}],                        {"template":{"data":{"histogram2dcontour":[{"type":"histogram2dcontour","colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]]}],"choropleth":[{"type":"choropleth","colorbar":{"outlinewidth":0,"ticks":""}}],"histogram2d":[{"type":"histogram2d","colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]]}],"heatmap":[{"type":"heatmap","colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]]}],"contourcarpet":[{"type":"contourcarpet","colorbar":{"outlinewidth":0,"ticks":""}}],"contour":[{"type":"contour","colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]]}],"surface":[{"type":"surface","colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]]}],"mesh3d":[{"type":"mesh3d","colorbar":{"outlinewidth":0,"ticks":""}}],"scatter":[{"fillpattern":{"fillmode":"overlay","size":10,"solidity":0.2},"type":"scatter"}],"parcoords":[{"type":"parcoords","line":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"scatterpolargl":[{"type":"scatterpolargl","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"bar":[{"error_x":{"color":"#2a3f5f"},"error_y":{"color":"#2a3f5f"},"marker":{"line":{"color":"#E5ECF6","width":0.5},"pattern":{"fillmode":"overlay","size":10,"solidity":0.2}},"type":"bar"}],"scattergeo":[{"type":"scattergeo","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"scatterpolar":[{"type":"scatterpolar","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"histogram":[{"marker":{"pattern":{"fillmode":"overlay","size":10,"solidity":0.2}},"type":"histogram"}],"scattergl":[{"type":"scattergl","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"scatter3d":[{"type":"scatter3d","line":{"colorbar":{"outlinewidth":0,"ticks":""}},"marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"scattermap":[{"type":"scattermap","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"scatterternary":[{"type":"scatterternary","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"scattercarpet":[{"type":"scattercarpet","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"carpet":[{"aaxis":{"endlinecolor":"#2a3f5f","gridcolor":"white","linecolor":"white","minorgridcolor":"white","startlinecolor":"#2a3f5f"},"baxis":{"endlinecolor":"#2a3f5f","gridcolor":"white","linecolor":"white","minorgridcolor":"white","startlinecolor":"#2a3f5f"},"type":"carpet"}],"table":[{"cells":{"fill":{"color":"#EBF0F8"},"line":{"color":"white"}},"header":{"fill":{"color":"#C8D4E3"},"line":{"color":"white"}},"type":"table"}],"barpolar":[{"marker":{"line":{"color":"#E5ECF6","width":0.5},"pattern":{"fillmode":"overlay","size":10,"solidity":0.2}},"type":"barpolar"}],"pie":[{"automargin":true,"type":"pie"}]},"layout":{"autotypenumbers":"strict","colorway":["#636efa","#EF553B","#00cc96","#ab63fa","#FFA15A","#19d3f3","#FF6692","#B6E880","#FF97FF","#FECB52"],"font":{"color":"#2a3f5f"},"hovermode":"closest","hoverlabel":{"align":"left"},"paper_bgcolor":"white","plot_bgcolor":"#E5ECF6","polar":{"bgcolor":"#E5ECF6","angularaxis":{"gridcolor":"white","linecolor":"white","ticks":""},"radialaxis":{"gridcolor":"white","linecolor":"white","ticks":""}},"ternary":{"bgcolor":"#E5ECF6","aaxis":{"gridcolor":"white","linecolor":"white","ticks":""},"baxis":{"gridcolor":"white","linecolor":"white","ticks":""},"caxis":{"gridcolor":"white","linecolor":"white","ticks":""}},"coloraxis":{"colorbar":{"outlinewidth":0,"ticks":""}},"colorscale":{"sequential":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"sequentialminus":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"diverging":[[0,"#8e0152"],[0.1,"#c51b7d"],[0.2,"#de77ae"],[0.3,"#f1b6da"],[0.4,"#fde0ef"],[0.5,"#f7f7f7"],[0.6,"#e6f5d0"],[0.7,"#b8e186"],[0.8,"#7fbc41"],[0.9,"#4d9221"],[1,"#276419"]]},"xaxis":{"gridcolor":"white","linecolor":"white","ticks":"","title":{"standoff":15},"zerolinecolor":"white","automargin":true,"zerolinewidth":2},"yaxis":{"gridcolor":"white","linecolor":"white","ticks":"","title":{"standoff":15},"zerolinecolor":"white","automargin":true,"zerolinewidth":2},"scene":{"xaxis":{"backgroundcolor":"#E5ECF6","gridcolor":"white","linecolor":"white","showbackground":true,"ticks":"","zerolinecolor":"white","gridwidth":2},"yaxis":{"backgroundcolor":"#E5ECF6","gridcolor":"white","linecolor":"white","showbackground":true,"ticks":"","zerolinecolor":"white","gridwidth":2},"zaxis":{"backgroundcolor":"#E5ECF6","gridcolor":"white","linecolor":"white","showbackground":true,"ticks":"","zerolinecolor":"white","gridwidth":2}},"shapedefaults":{"line":{"color":"#2a3f5f"}},"annotationdefaults":{"arrowcolor":"#2a3f5f","arrowhead":0,"arrowwidth":1},"geo":{"bgcolor":"white","landcolor":"#E5ECF6","subunitcolor":"white","showland":true,"showlakes":true,"lakecolor":"white"},"title":{"x":0.05}}},"xaxis":{"anchor":"y","domain":[0.0,1.0],"title":{"text":"year_pub"}},"yaxis":{"anchor":"x","domain":[0.0,1.0],"title":{"text":"value"},"type":"log"},"legend":{"title":{"text":"variable"},"tracegroupgap":0},"margin":{"t":60},"barmode":"relative"},                        {"responsive": true}                    )                };            </script>        </div>
-</div>
-</div>
+        <script charset="utf-8" src="https://cdn.plot.ly/plotly-4.1.1.min.js" integrity="sha256-O24V1F27f8pb0glCkelh3cVHLNiHAJ5gCaVtq2aNch8=" crossorigin="anonymous"></script>                <div id="db93b2b7-9851-4e2f-943a-57ab2cd0944a" class="plotly-graph-div" style="height:100%; width:100%;"></div>            <script>                window.PLOTLYENV=window.PLOTLYENV || {};                                if (document.getElementById("db93b2b7-9851-4e2f-943a-57ab2cd0944a")) {                    Plotly.newPlot(                        "db93b2b7-9851-4e2f-943a-57ab2cd0944a",                        [{"hovertemplate":"variable=united states\u003cbr\u003eyear_pub=%{x}\u003cbr\u003evalue=%{y}\u003cextra\u003e\u003c\u002fextra\u003e","legendgroup":"united states","marker":{"color":"#636efa","pattern":{"shape":""}},"name":"united states","orientation":"v","showlegend":true,"textposition":"auto","x":{"dtype":"f8","bdata":"AAAAAABEn0AAAAAAAEifQAAAAAAATJ9AAAAAAABQn0AAAAAAAFSfQAAAAAAAWJ9AAAAAAABcn0AAAAAAAGCfQAAAAAAAZJ9AAAAAAABon0AAAAAAAGyfQAAAAAAAcJ9AAAAAAAB0n0AAAAAAAHifQAAAAAAAfJ9AAAAAAACAn0AAAAAAAISfQAAAAAAAiJ9AAAAAAACMn0AAAAAAAJCfQAAAAAAAlJ9A"},"xaxis":"x","y":{"dtype":"f8","bdata":"AAAAAADAY0AAAAAAAEBgQAAAAAAAgGxAAAAAAAAgd0AAAAAAALB4QAAAAAAAEH1AAAAAAACweUAAAAAAAJB\u002fQAAAAAAA0IBAAAAAAADQgUAAAAAAAFiBQAAAAAAAUIFAAAAAAAAAg0AAAAAAAMCDQAAAAAAAGIdAAAAAAADIhkAAAAAAAGiHQAAAAAAAiIdAAAAAAAAYiUAAAAAAANfEQAAAAAAAADRA"},"yaxis":"y","type":"bar"},{"hovertemplate":"variable=china\u003cbr\u003eyear_pub=%{x}\u003cbr\u003evalue=%{y}\u003cextra\u003e\u003c\u002fextra\u003e","legendgroup":"china","marker":{"color":"#EF553B","pattern":{"shape":""}},"name":"china","orientation":"v","showlegend":true,"textposition":"auto","x":{"dtype":"f8","bdata":"AAAAAABEn0AAAAAAAEifQAAAAAAATJ9AAAAAAABQn0AAAAAAAFSfQAAAAAAAWJ9AAAAAAABcn0AAAAAAAGCfQAAAAAAAZJ9AAAAAAABon0AAAAAAAGyfQAAAAAAAcJ9AAAAAAAB0n0AAAAAAAHifQAAAAAAAfJ9AAAAAAACAn0AAAAAAAISfQAAAAAAAiJ9AAAAAAACMn0AAAAAAAJCfQAAAAAAAlJ9A"},"xaxis":"x","y":{"dtype":"f8","bdata":"AAAAAAAA+H8AAAAAAAD4fwAAAAAAgFlAAAAAAABAZ0AAAAAAAMBmQAAAAAAAgGRAAAAAAACAY0AAAAAAACBiQAAAAAAAYGVAAAAAAADAa0AAAAAAAKBkQAAAAAAAgGVAAAAAAADQc0AAAAAAAJB4QAAAAAAAIIBAAAAAAACggEAAAAAAAMCBQAAAAAAAiIJAAAAAAAAYh0AAAAAAANa+QAAAAAAAADlA"},"yaxis":"y","type":"bar"},{"hovertemplate":"variable=united kingdom\u003cbr\u003eyear_pub=%{x}\u003cbr\u003evalue=%{y}\u003cextra\u003e\u003c\u002fextra\u003e","legendgroup":"united kingdom","marker":{"color":"#00cc96","pattern":{"shape":""}},"name":"united kingdom","orientation":"v","showlegend":true,"textposition":"auto","x":{"dtype":"f8","bdata":"AAAAAABEn0AAAAAAAEifQAAAAAAATJ9AAAAAAABQn0AAAAAAAFSfQAAAAAAAWJ9AAAAAAABcn0AAAAAAAGCfQAAAAAAAZJ9AAAAAAABon0AAAAAAAGyfQAAAAAAAcJ9AAAAAAAB0n0AAAAAAAHifQAAAAAAAfJ9AAAAAAACAn0AAAAAAAISfQAAAAAAAiJ9AAAAAAACMn0AAAAAAAJCfQAAAAAAAlJ9A"},"xaxis":"x","y":{"dtype":"f8","bdata":"AAAAAAAANkAAAAAAAAA0QAAAAAAAAExAAAAAAAAAUUAAAAAAAABSQAAAAAAAQFRAAAAAAACAUkAAAAAAAEBVQAAAAAAAQFlAAAAAAADAVUAAAAAAAEBWQAAAAAAAgFZAAAAAAABAX0AAAAAAAOBlQAAAAAAAgG9AAAAAAAAgaUAAAAAAAKBsQAAAAAAAwGlAAAAAAADwcUAAAAAAAKq3QAAAAAAAACRA"},"yaxis":"y","type":"bar"},{"hovertemplate":"variable=italy\u003cbr\u003eyear_pub=%{x}\u003cbr\u003evalue=%{y}\u003cextra\u003e\u003c\u002fextra\u003e","legendgroup":"italy","marker":{"color":"#ab63fa","pattern":{"shape":""}},"name":"italy","orientation":"v","showlegend":true,"textposition":"auto","x":{"dtype":"f8","bdata":"AAAAAABEn0AAAAAAAEifQAAAAAAATJ9AAAAAAABQn0AAAAAAAFSfQAAAAAAAWJ9AAAAAAABcn0AAAAAAAGCfQAAAAAAAZJ9AAAAAAABon0AAAAAAAGyfQAAAAAAAcJ9AAAAAAAB0n0AAAAAAAHifQAAAAAAAfJ9AAAAAAACAn0AAAAAAAISfQAAAAAAAiJ9AAAAAAACMn0AAAAAAAJCfQAAAAAAAlJ9A"},"xaxis":"x","y":{"dtype":"f8","bdata":"AAAAAAAAIkAAAAAAAAAgQAAAAAAAADJAAAAAAAAAOEAAAAAAAABBQAAAAAAAAD9AAAAAAAAAQEAAAAAAAIBCQAAAAAAAgEBAAAAAAAAAP0AAAAAAAIBEQAAAAAAAgEVAAAAAAAAASEAAAAAAAEBRQAAAAAAAgFdAAAAAAADAW0AAAAAAAIBbQAAAAAAAwFxAAAAAAABgYEAAAAAAAC23QAAAAAAAABRA"},"yaxis":"y","type":"bar"},{"hovertemplate":"variable=france\u003cbr\u003eyear_pub=%{x}\u003cbr\u003evalue=%{y}\u003cextra\u003e\u003c\u002fextra\u003e","legendgroup":"france","marker":{"color":"#FFA15A","pattern":{"shape":""}},"name":"france","orientation":"v","showlegend":true,"textposition":"auto","x":{"dtype":"f8","bdata":"AAAAAABEn0AAAAAAAEifQAAAAAAATJ9AAAAAAABQn0AAAAAAAFSfQAAAAAAAWJ9AAAAAAABcn0AAAAAAAGCfQAAAAAAAZJ9AAAAAAABon0AAAAAAAGyfQAAAAAAAcJ9AAAAAAAB0n0AAAAAAAHifQAAAAAAAfJ9AAAAAAACAn0AAAAAAAISfQAAAAAAAiJ9AAAAAAACMn0AAAAAAAJCfQAAAAAAAlJ9A"},"xaxis":"x","y":{"dtype":"f8","bdata":"AAAAAAAAKEAAAAAAAAAoQAAAAAAAADFAAAAAAAAAQEAAAAAAAIBDQAAAAAAAAEJAAAAAAAAAR0AAAAAAAIBEQAAAAAAAgExAAAAAAAAARkAAAAAAAABLQAAAAAAAgEVAAAAAAACAVUAAAAAAAMBfQAAAAAAAQGBAAAAAAACAYkAAAAAAAOBgQAAAAAAAwGNAAAAAAACgY0AAAAAAAJ6kQAAAAAAAABBA"},"yaxis":"y","type":"bar"},{"hovertemplate":"variable=india\u003cbr\u003eyear_pub=%{x}\u003cbr\u003evalue=%{y}\u003cextra\u003e\u003c\u002fextra\u003e","legendgroup":"india","marker":{"color":"#19d3f3","pattern":{"shape":""}},"name":"india","orientation":"v","showlegend":true,"textposition":"auto","x":{"dtype":"f8","bdata":"AAAAAABEn0AAAAAAAEifQAAAAAAATJ9AAAAAAABQn0AAAAAAAFSfQAAAAAAAWJ9AAAAAAABcn0AAAAAAAGCfQAAAAAAAZJ9AAAAAAABon0AAAAAAAGyfQAAAAAAAcJ9AAAAAAAB0n0AAAAAAAHifQAAAAAAAfJ9AAAAAAACAn0AAAAAAAISfQAAAAAAAiJ9AAAAAAACMn0AAAAAAAJCfQAAAAAAAlJ9A"},"xaxis":"x","y":{"dtype":"f8","bdata":"AAAAAAAAEEAAAAAAAADwPwAAAAAAABRAAAAAAAAAIkAAAAAAAAAgQAAAAAAAACRAAAAAAAAAIkAAAAAAAAA4QAAAAAAAADJAAAAAAAAAQEAAAAAAAAA\u002fQAAAAAAAAD5AAAAAAAAAS0AAAAAAAIBUQAAAAAAAQFBAAAAAAAAAVkAAAAAAAABWQAAAAAAAwFZAAAAAAABAX0AAAAAAAP6oQAAAAAAAACBA"},"yaxis":"y","type":"bar"},{"hovertemplate":"variable=canada\u003cbr\u003eyear_pub=%{x}\u003cbr\u003evalue=%{y}\u003cextra\u003e\u003c\u002fextra\u003e","legendgroup":"canada","marker":{"color":"#FF6692","pattern":{"shape":""}},"name":"canada","orientation":"v","showlegend":true,"textposition":"auto","x":{"dtype":"f8","bdata":"AAAAAABEn0AAAAAAAEifQAAAAAAATJ9AAAAAAABQn0AAAAAAAFSfQAAAAAAAWJ9AAAAAAABcn0AAAAAAAGCfQAAAAAAAZJ9AAAAAAABon0AAAAAAAGyfQAAAAAAAcJ9AAAAAAAB0n0AAAAAAAHifQAAAAAAAfJ9AAAAAAACAn0AAAAAAAISfQAAAAAAAiJ9AAAAAAACMn0AAAAAAAJCfQAAAAAAAlJ9A"},"xaxis":"x","y":{"dtype":"f8","bdata":"AAAAAAAAMEAAAAAAAAAqQAAAAAAAgEZAAAAAAACAUUAAAAAAAIBOQAAAAAAAAFJAAAAAAAAAT0AAAAAAAMBRQAAAAAAAgFFAAAAAAAAAUEAAAAAAAABQQAAAAAAAQFJAAAAAAACAVkAAAAAAAEBcQAAAAAAAQGBAAAAAAAAAYUAAAAAAAABeQAAAAAAAwGBAAAAAAACAZUAAAAAAAEyiQAAAAAAAABBA"},"yaxis":"y","type":"bar"},{"hovertemplate":"variable=germany\u003cbr\u003eyear_pub=%{x}\u003cbr\u003evalue=%{y}\u003cextra\u003e\u003c\u002fextra\u003e","legendgroup":"germany","marker":{"color":"#B6E880","pattern":{"shape":""}},"name":"germany","orientation":"v","showlegend":true,"textposition":"auto","x":{"dtype":"f8","bdata":"AAAAAABEn0AAAAAAAEifQAAAAAAATJ9AAAAAAABQn0AAAAAAAFSfQAAAAAAAWJ9AAAAAAABcn0AAAAAAAGCfQAAAAAAAZJ9AAAAAAABon0AAAAAAAGyfQAAAAAAAcJ9AAAAAAAB0n0AAAAAAAHifQAAAAAAAfJ9AAAAAAACAn0AAAAAAAISfQAAAAAAAiJ9AAAAAAACMn0AAAAAAAJCfQAAAAAAAlJ9A"},"xaxis":"x","y":{"dtype":"f8","bdata":"AAAAAAAAMkAAAAAAAAAzQAAAAAAAAD9AAAAAAACAQUAAAAAAAABCQAAAAAAAgFFAAAAAAACASkAAAAAAAIBNQAAAAAAAgEtAAAAAAAAAR0AAAAAAAIBNQAAAAAAAAEhAAAAAAAAAVEAAAAAAAMBfQAAAAAAAQGJAAAAAAADgYkAAAAAAAKBkQAAAAAAAYGVAAAAAAAAgZkAAAAAAAHigQAAAAAAAAPA\u002f"},"yaxis":"y","type":"bar"},{"hovertemplate":"variable=australia\u003cbr\u003eyear_pub=%{x}\u003cbr\u003evalue=%{y}\u003cextra\u003e\u003c\u002fextra\u003e","legendgroup":"australia","marker":{"color":"#FF97FF","pattern":{"shape":""}},"name":"australia","orientation":"v","showlegend":true,"textposition":"auto","x":{"dtype":"f8","bdata":"AAAAAABEn0AAAAAAAEifQAAAAAAATJ9AAAAAAABQn0AAAAAAAFSfQAAAAAAAWJ9AAAAAAABcn0AAAAAAAGCfQAAAAAAAZJ9AAAAAAABon0AAAAAAAGyfQAAAAAAAcJ9AAAAAAAB0n0AAAAAAAHifQAAAAAAAfJ9AAAAAAACAn0AAAAAAAISfQAAAAAAAiJ9AAAAAAACMn0AAAAAAAJCfQAAAAAAAlJ9A"},"xaxis":"x","y":{"dtype":"f8","bdata":"AAAAAAAAAEAAAAAAAAAQQAAAAAAAACRAAAAAAAAANUAAAAAAAAA5QAAAAAAAAEBAAAAAAACAQ0AAAAAAAIBFQAAAAAAAgElAAAAAAAAAOkAAAAAAAIBGQAAAAAAAAEVAAAAAAADAUUAAAAAAAABYQAAAAAAAAF5AAAAAAACAXEAAAAAAAMBcQAAAAAAAwF9AAAAAAAAgYUAAAAAAABSgQAAAAAAAAAhA"},"yaxis":"y","type":"bar"},{"hovertemplate":"variable=spain\u003cbr\u003eyear_pub=%{x}\u003cbr\u003evalue=%{y}\u003cextra\u003e\u003c\u002fextra\u003e","legendgroup":"spain","marker":{"color":"#FECB52","pattern":{"shape":""}},"name":"spain","orientation":"v","showlegend":true,"textposition":"auto","x":{"dtype":"f8","bdata":"AAAAAABEn0AAAAAAAEifQAAAAAAATJ9AAAAAAABQn0AAAAAAAFSfQAAAAAAAWJ9AAAAAAABcn0AAAAAAAGCfQAAAAAAAZJ9AAAAAAABon0AAAAAAAGyfQAAAAAAAcJ9AAAAAAAB0n0AAAAAAAHifQAAAAAAAfJ9AAAAAAACAn0AAAAAAAISfQAAAAAAAiJ9AAAAAAACMn0AAAAAAAJCfQAAAAAAAlJ9A"},"xaxis":"x","y":{"dtype":"f8","bdata":"AAAAAAAAIEAAAAAAAAAkQAAAAAAAADFAAAAAAAAALEAAAAAAAAAyQAAAAAAAADJAAAAAAAAAM0AAAAAAAABDQAAAAAAAAD9AAAAAAAAAOUAAAAAAAABBQAAAAAAAAEZAAAAAAAAARkAAAAAAAIBPQAAAAAAAwFNAAAAAAADAVUAAAAAAAABTQAAAAAAAgFhAAAAAAACAW0AAAAAAAHifQAAAAAAAABRA"},"yaxis":"y","type":"bar"}],                        {"template":{"data":{"histogram2dcontour":[{"type":"histogram2dcontour","colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]]}],"choropleth":[{"type":"choropleth","colorbar":{"outlinewidth":0,"ticks":""}}],"histogram2d":[{"type":"histogram2d","colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]]}],"heatmap":[{"type":"heatmap","colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]]}],"contourcarpet":[{"type":"contourcarpet","colorbar":{"outlinewidth":0,"ticks":""}}],"contour":[{"type":"contour","colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]]}],"surface":[{"type":"surface","colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]]}],"mesh3d":[{"type":"mesh3d","colorbar":{"outlinewidth":0,"ticks":""}}],"scatter":[{"fillpattern":{"fillmode":"overlay","size":10,"solidity":0.2},"type":"scatter"}],"parcoords":[{"type":"parcoords","line":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"scatterpolargl":[{"type":"scatterpolargl","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"bar":[{"error_x":{"color":"#2a3f5f"},"error_y":{"color":"#2a3f5f"},"marker":{"line":{"color":"#E5ECF6","width":0.5},"pattern":{"fillmode":"overlay","size":10,"solidity":0.2}},"type":"bar"}],"scattergeo":[{"type":"scattergeo","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"scatterpolar":[{"type":"scatterpolar","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"histogram":[{"marker":{"pattern":{"fillmode":"overlay","size":10,"solidity":0.2}},"type":"histogram"}],"scattergl":[{"type":"scattergl","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"scatter3d":[{"type":"scatter3d","line":{"colorbar":{"outlinewidth":0,"ticks":""}},"marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"scattermap":[{"type":"scattermap","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"scatterternary":[{"type":"scatterternary","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"scattercarpet":[{"type":"scattercarpet","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"carpet":[{"aaxis":{"endlinecolor":"#2a3f5f","gridcolor":"white","linecolor":"white","minorgridcolor":"white","startlinecolor":"#2a3f5f"},"baxis":{"endlinecolor":"#2a3f5f","gridcolor":"white","linecolor":"white","minorgridcolor":"white","startlinecolor":"#2a3f5f"},"type":"carpet"}],"table":[{"cells":{"fill":{"color":"#EBF0F8"},"line":{"color":"white"}},"header":{"fill":{"color":"#C8D4E3"},"line":{"color":"white"}},"type":"table"}],"barpolar":[{"marker":{"line":{"color":"#E5ECF6","width":0.5},"pattern":{"fillmode":"overlay","size":10,"solidity":0.2}},"type":"barpolar"}],"pie":[{"automargin":true,"type":"pie"}]},"layout":{"autotypenumbers":"strict","colorway":["#636efa","#EF553B","#00cc96","#ab63fa","#FFA15A","#19d3f3","#FF6692","#B6E880","#FF97FF","#FECB52"],"font":{"color":"#2a3f5f"},"hovermode":"closest","hoverlabel":{"align":"left"},"paper_bgcolor":"white","plot_bgcolor":"#E5ECF6","polar":{"bgcolor":"#E5ECF6","angularaxis":{"gridcolor":"white","linecolor":"white","ticks":""},"radialaxis":{"gridcolor":"white","linecolor":"white","ticks":""}},"ternary":{"bgcolor":"#E5ECF6","aaxis":{"gridcolor":"white","linecolor":"white","ticks":""},"baxis":{"gridcolor":"white","linecolor":"white","ticks":""},"caxis":{"gridcolor":"white","linecolor":"white","ticks":""}},"coloraxis":{"colorbar":{"outlinewidth":0,"ticks":""}},"colorscale":{"sequential":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"sequentialminus":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"diverging":[[0,"#8e0152"],[0.1,"#c51b7d"],[0.2,"#de77ae"],[0.3,"#f1b6da"],[0.4,"#fde0ef"],[0.5,"#f7f7f7"],[0.6,"#e6f5d0"],[0.7,"#b8e186"],[0.8,"#7fbc41"],[0.9,"#4d9221"],[1,"#276419"]]},"xaxis":{"gridcolor":"white","linecolor":"white","ticks":"","title":{"standoff":15},"zerolinecolor":"white","automargin":true,"zerolinewidth":2},"yaxis":{"gridcolor":"white","linecolor":"white","ticks":"","title":{"standoff":15},"zerolinecolor":"white","automargin":true,"zerolinewidth":2},"scene":{"xaxis":{"backgroundcolor":"#E5ECF6","gridcolor":"white","linecolor":"white","showbackground":true,"ticks":"","zerolinecolor":"white","gridwidth":2},"yaxis":{"backgroundcolor":"#E5ECF6","gridcolor":"white","linecolor":"white","showbackground":true,"ticks":"","zerolinecolor":"white","gridwidth":2},"zaxis":{"backgroundcolor":"#E5ECF6","gridcolor":"white","linecolor":"white","showbackground":true,"ticks":"","zerolinecolor":"white","gridwidth":2}},"shapedefaults":{"line":{"color":"#2a3f5f"}},"annotationdefaults":{"arrowcolor":"#2a3f5f","arrowhead":0,"arrowwidth":1},"geo":{"bgcolor":"white","landcolor":"#E5ECF6","subunitcolor":"white","showland":true,"showlakes":true,"lakecolor":"white"},"title":{"x":0.05}}},"xaxis":{"anchor":"y","domain":[0.0,1.0],"title":{"text":"year_pub"}},"yaxis":{"anchor":"x","domain":[0.0,1.0],"title":{"text":"value"},"type":"log"},"legend":{"title":{"text":"variable"},"tracegroupgap":0},"margin":{"t":60},"barmode":"relative"},                        {"responsive": true}                    )                };            </script>        </div>
 </div>
 </div>
 
