@@ -6301,14 +6301,177 @@ def tobinary(x):
         
 # Modify several columns (dropping the others)
 
-covid_papers.agg(dict.fromkeys([&#39;oa&#39;,&#39;has_data&#39;],tobinary))
-## oa          0
-## has_data    0
-## dtype: int64
+covid_papers[[&#39;oa&#39;,&#39;has_data&#39;]].apply(lambda col: col.map(tobinary))</code></pre>
+<div>
+<style scoped>
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
 
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>oa</th>
+      <th>has_data</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>0</th>
+      <td>1</td>
+      <td>0</td>
+    </tr>
+    <tr>
+      <th>1</th>
+      <td>1</td>
+      <td>0</td>
+    </tr>
+    <tr>
+      <th>2</th>
+      <td>1</td>
+      <td>0</td>
+    </tr>
+    <tr>
+      <th>3</th>
+      <td>1</td>
+      <td>0</td>
+    </tr>
+    <tr>
+      <th>4</th>
+      <td>0</td>
+      <td>0</td>
+    </tr>
+    <tr>
+      <th>...</th>
+      <td>...</td>
+      <td>...</td>
+    </tr>
+    <tr>
+      <th>148911</th>
+      <td>1</td>
+      <td>0</td>
+    </tr>
+    <tr>
+      <th>148912</th>
+      <td>1</td>
+      <td>0</td>
+    </tr>
+    <tr>
+      <th>148913</th>
+      <td>1</td>
+      <td>0</td>
+    </tr>
+    <tr>
+      <th>148914</th>
+      <td>1</td>
+      <td>0</td>
+    </tr>
+    <tr>
+      <th>148915</th>
+      <td>1</td>
+      <td>0</td>
+    </tr>
+  </tbody>
+</table>
+<p>148872 rows × 2 columns</p>
+</div>
+<pre class="python"><code>
 # Modify several columns (keeping the others)
 for var in [&#39;oa&#39;,&#39;has_data&#39;]:
-    covid_papers = covid_papers.assign(var = tobinary)</code></pre>
+    covid_papers = covid_papers.assign(**{var: covid_papers[var].map(tobinary)})
+
+covid_papers[[&#39;oa&#39;,&#39;has_data&#39;]]</code></pre>
+<div>
+<style scoped>
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>oa</th>
+      <th>has_data</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>0</th>
+      <td>1</td>
+      <td>0</td>
+    </tr>
+    <tr>
+      <th>1</th>
+      <td>1</td>
+      <td>0</td>
+    </tr>
+    <tr>
+      <th>2</th>
+      <td>1</td>
+      <td>0</td>
+    </tr>
+    <tr>
+      <th>3</th>
+      <td>1</td>
+      <td>0</td>
+    </tr>
+    <tr>
+      <th>4</th>
+      <td>0</td>
+      <td>0</td>
+    </tr>
+    <tr>
+      <th>...</th>
+      <td>...</td>
+      <td>...</td>
+    </tr>
+    <tr>
+      <th>148911</th>
+      <td>1</td>
+      <td>0</td>
+    </tr>
+    <tr>
+      <th>148912</th>
+      <td>1</td>
+      <td>0</td>
+    </tr>
+    <tr>
+      <th>148913</th>
+      <td>1</td>
+      <td>0</td>
+    </tr>
+    <tr>
+      <th>148914</th>
+      <td>1</td>
+      <td>0</td>
+    </tr>
+    <tr>
+      <th>148915</th>
+      <td>1</td>
+      <td>0</td>
+    </tr>
+  </tbody>
+</table>
+<p>148872 rows × 2 columns</p>
+</div>
 </div>
 <ul>
 <li>More complex expression</li>
@@ -6462,7 +6625,6 @@ pubtype_cp</code></pre>
       <th>has_data</th>
       <th>oa</th>
       <th>grp_count</th>
-      <th>var</th>
     </tr>
   </thead>
   <tbody>
@@ -6484,10 +6646,9 @@ pubtype_cp</code></pre>
       <td>NaN</td>
       <td>{"keyword": ["Angiotensin", "RNA polymerase", ...</td>
       <td>0</td>
-      <td>N</td>
-      <td>Y</td>
-      <td>113919</td>
       <td>0</td>
+      <td>1</td>
+      <td>113919</td>
     </tr>
     <tr>
       <th>0</th>
@@ -6507,10 +6668,9 @@ pubtype_cp</code></pre>
       <td>NaN</td>
       <td>{"keyword": ["Angiotensin", "RNA polymerase", ...</td>
       <td>0</td>
-      <td>N</td>
-      <td>Y</td>
-      <td>113919</td>
       <td>0</td>
+      <td>1</td>
+      <td>113919</td>
     </tr>
     <tr>
       <th>0</th>
@@ -6530,10 +6690,9 @@ pubtype_cp</code></pre>
       <td>NaN</td>
       <td>{"keyword": ["Angiotensin", "RNA polymerase", ...</td>
       <td>0</td>
-      <td>N</td>
-      <td>Y</td>
-      <td>113919</td>
       <td>0</td>
+      <td>1</td>
+      <td>113919</td>
     </tr>
     <tr>
       <th>1</th>
@@ -6553,10 +6712,9 @@ pubtype_cp</code></pre>
       <td>{"meshHeading": [{"majorTopic_YN": "N", "descr...</td>
       <td>{"keyword": ["Pathogenesis", "Anticoagulation"...</td>
       <td>61</td>
-      <td>N</td>
-      <td>Y</td>
-      <td>113919</td>
       <td>0</td>
+      <td>1</td>
+      <td>113919</td>
     </tr>
     <tr>
       <th>1</th>
@@ -6576,14 +6734,12 @@ pubtype_cp</code></pre>
       <td>{"meshHeading": [{"majorTopic_YN": "N", "descr...</td>
       <td>{"keyword": ["Pathogenesis", "Anticoagulation"...</td>
       <td>61</td>
-      <td>N</td>
-      <td>Y</td>
-      <td>113919</td>
       <td>0</td>
+      <td>1</td>
+      <td>113919</td>
     </tr>
     <tr>
       <th>...</th>
-      <td>...</td>
       <td>...</td>
       <td>...</td>
       <td>...</td>
@@ -6622,10 +6778,9 @@ pubtype_cp</code></pre>
       <td>NaN</td>
       <td>NaN</td>
       <td>0</td>
-      <td>N</td>
-      <td>Y</td>
-      <td>113919</td>
       <td>0</td>
+      <td>1</td>
+      <td>113919</td>
     </tr>
     <tr>
       <th>148914</th>
@@ -6645,10 +6800,9 @@ pubtype_cp</code></pre>
       <td>NaN</td>
       <td>NaN</td>
       <td>0</td>
-      <td>N</td>
-      <td>Y</td>
-      <td>113919</td>
       <td>0</td>
+      <td>1</td>
+      <td>113919</td>
     </tr>
     <tr>
       <th>148914</th>
@@ -6668,10 +6822,9 @@ pubtype_cp</code></pre>
       <td>NaN</td>
       <td>NaN</td>
       <td>0</td>
-      <td>N</td>
-      <td>Y</td>
-      <td>113919</td>
       <td>0</td>
+      <td>1</td>
+      <td>113919</td>
     </tr>
     <tr>
       <th>148915</th>
@@ -6691,10 +6844,9 @@ pubtype_cp</code></pre>
       <td>NaN</td>
       <td>NaN</td>
       <td>0</td>
-      <td>N</td>
-      <td>Y</td>
-      <td>113919</td>
       <td>0</td>
+      <td>1</td>
+      <td>113919</td>
     </tr>
     <tr>
       <th>148915</th>
@@ -6714,14 +6866,13 @@ pubtype_cp</code></pre>
       <td>NaN</td>
       <td>NaN</td>
       <td>0</td>
-      <td>N</td>
-      <td>Y</td>
-      <td>113919</td>
       <td>0</td>
+      <td>1</td>
+      <td>113919</td>
     </tr>
   </tbody>
 </table>
-<p>308408 rows × 20 columns</p>
+<p>308408 rows × 19 columns</p>
 </div>
 <pre class="python"><code>
 pubtype_cp =  pubtype_cp[[&#39;V2&#39;,&#39;pubtype&#39;]].groupby([&#39;V2&#39;,&#39;pubtype&#39;]).size().to_frame(&#39;n&#39;).reset_index()

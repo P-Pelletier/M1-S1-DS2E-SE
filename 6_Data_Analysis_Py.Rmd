@@ -326,11 +326,13 @@ def tobinary(x):
         
 # Modify several columns (dropping the others)
 
-covid_papers.agg(dict.fromkeys(['oa','has_data'],tobinary))
+covid_papers[['oa','has_data']].apply(lambda col: col.map(tobinary))
 
 # Modify several columns (keeping the others)
 for var in ['oa','has_data']:
-    covid_papers = covid_papers.assign(var = tobinary)
+    covid_papers = covid_papers.assign(**{var: covid_papers[var].map(tobinary)})
+
+covid_papers[['oa','has_data']]
 
 ```
 
