@@ -2145,7 +2145,8 @@ covid_papers[covid_papers.year_pub == 2018 &amp; covid_papers.title.isin([&quot;
 </table>
 </div>
 <pre class="python"><code>                               
-covid_papers = covid_papers.dropna(subset = [&#39;title&#39;])
+# same as na.omit in R: drop missing and blank titles
+covid_papers = covid_papers[covid_papers.title.str.strip() != &#39;&#39;].dropna(subset = [&#39;title&#39;])
 covid_papers[covid_papers.title.str.contains(&#39;deep learning&#39;)][:5]</code></pre>
 <div>
 <style scoped>
@@ -2568,7 +2569,7 @@ covid_papers.drop_duplicates()</code></pre>
     </tr>
   </tbody>
 </table>
-<p>148872 rows × 18 columns</p>
+<p>148869 rows × 18 columns</p>
 </div>
 <pre class="python"><code>covid_papers.drop_duplicates(subset=[&#39;V1&#39;, &#39;title&#39;])</code></pre>
 <div>
@@ -2843,7 +2844,7 @@ covid_papers.drop_duplicates()</code></pre>
     </tr>
   </tbody>
 </table>
-<p>148872 rows × 18 columns</p>
+<p>148869 rows × 18 columns</p>
 </div>
 </div>
 <ul>
@@ -3124,7 +3125,7 @@ covid_papers.sort_values(&#39;year_pub&#39;)</code></pre>
     </tr>
   </tbody>
 </table>
-<p>148872 rows × 18 columns</p>
+<p>148869 rows × 18 columns</p>
 </div>
 <pre class="python"><code>covid_papers.sort_values(&#39;year_pub&#39;,ascending=False)</code></pre>
 <div>
@@ -3399,7 +3400,7 @@ covid_papers.sort_values(&#39;year_pub&#39;)</code></pre>
     </tr>
   </tbody>
 </table>
-<p>148872 rows × 18 columns</p>
+<p>148869 rows × 18 columns</p>
 </div>
 </div>
 <ul>
@@ -3409,7 +3410,7 @@ covid_papers.sort_values(&#39;year_pub&#39;)</code></pre>
 <pre class="python"><code># Python
 
 covid_papers.agg({&#39;cited&#39;:&#39;sum&#39;})
-## cited    1241806
+## cited    1241805
 ## dtype: int64
 
 covid_papers.agg({&#39;cited&#39;:[&#39;sum&#39;,&#39;std&#39;]})</code></pre>
@@ -3437,11 +3438,11 @@ covid_papers.agg({&#39;cited&#39;:[&#39;sum&#39;,&#39;std&#39;]})</code></pre>
   <tbody>
     <tr>
       <th>sum</th>
-      <td>1.241806e+06</td>
+      <td>1.241805e+06</td>
     </tr>
     <tr>
       <th>std</th>
-      <td>3.883440e+01</td>
+      <td>3.883477e+01</td>
     </tr>
   </tbody>
 </table>
@@ -3738,11 +3739,11 @@ covid_papers.assign(oa = covid_papers.oa.map(lambda oa: 1 if  oa==&#39;Y&#39; el
     </tr>
   </tbody>
 </table>
-<p>148872 rows × 19 columns</p>
+<p>148869 rows × 19 columns</p>
 </div>
 <pre class="python"><code>
 np.where( covid_papers.oa==&#39;Y&#39;,1,0) 
-## array([1, 1, 1, ..., 1, 1, 1], shape=(148872,))
+## array([1, 1, 1, ..., 1, 1, 1], shape=(148869,))
 
 covid_papers.title.map(lambda x: str(x).lower())
 ## 0         the pathophysiology, diagnosis and treatment o...
@@ -3756,28 +3757,30 @@ covid_papers.title.map(lambda x: str(x).lower())
 ## 148913                                     viral infections
 ## 148914    international collaboration for global public ...
 ## 148915             resource allocation and priority setting
-## Name: title, Length: 148872, dtype: str</code></pre>
+## Name: title, Length: 148869, dtype: str</code></pre>
 </div>
 <ul>
 <li>Grouping</li>
 </ul>
 <div class="python">
 <pre class="python"><code># Python
+# same as filter(pmid != &#39;null&#39;) in R (pmid was renamed V2)
+covid_papers = covid_papers.dropna(subset = [&#39;V2&#39;])
 
 covid_papers.groupby(&#39;year_pub&#39;).language.nunique()
 ## year_pub
-## 1820.0     1
-## 1821.0     1
 ## 1830.0     1
 ## 1832.0     1
 ## 1833.0     1
+## 1836.0     1
+## 1842.0     1
 ##           ..
-## 2017.0    12
-## 2018.0     8
-## 2019.0    10
-## 2020.0    21
+## 2017.0    10
+## 2018.0     7
+## 2019.0     8
+## 2020.0    18
 ## 2021.0     2
-## Name: language, Length: 137, dtype: int64
+## Name: language, Length: 113, dtype: int64
 # By several groups
 
 covid_papers.groupby(&#39;year_pub&#39;).agg({&#39;cited&#39;:&#39;sum&#39;})</code></pre>
@@ -3808,14 +3811,6 @@ covid_papers.groupby(&#39;year_pub&#39;).agg({&#39;cited&#39;:&#39;sum&#39;})</c
   </thead>
   <tbody>
     <tr>
-      <th>1820.0</th>
-      <td>0</td>
-    </tr>
-    <tr>
-      <th>1821.0</th>
-      <td>0</td>
-    </tr>
-    <tr>
       <th>1830.0</th>
       <td>0</td>
     </tr>
@@ -3828,24 +3823,32 @@ covid_papers.groupby(&#39;year_pub&#39;).agg({&#39;cited&#39;:&#39;sum&#39;})</c
       <td>0</td>
     </tr>
     <tr>
+      <th>1836.0</th>
+      <td>0</td>
+    </tr>
+    <tr>
+      <th>1842.0</th>
+      <td>0</td>
+    </tr>
+    <tr>
       <th>...</th>
       <td>...</td>
     </tr>
     <tr>
       <th>2017.0</th>
-      <td>24850</td>
+      <td>24838</td>
     </tr>
     <tr>
       <th>2018.0</th>
-      <td>17139</td>
+      <td>17125</td>
     </tr>
     <tr>
       <th>2019.0</th>
-      <td>10151</td>
+      <td>10146</td>
     </tr>
     <tr>
       <th>2020.0</th>
-      <td>147528</td>
+      <td>145860</td>
     </tr>
     <tr>
       <th>2021.0</th>
@@ -3853,7 +3856,7 @@ covid_papers.groupby(&#39;year_pub&#39;).agg({&#39;cited&#39;:&#39;sum&#39;})</c
     </tr>
   </tbody>
 </table>
-<p>137 rows × 1 columns</p>
+<p>113 rows × 1 columns</p>
 </div>
 <pre class="python"><code>
 
@@ -3919,106 +3922,6 @@ covid_papers.groupby(&#39;source&#39;).first()</code></pre>
   </thead>
   <tbody>
     <tr>
-      <th>AGR</th>
-      <td>5f69dfd965a250f0edc5b44c</td>
-      <td>NaN</td>
-      <td>NaN</td>
-      <td>10.1016/j.fm.2011.12.009</td>
-      <td>The important role of polysaccharides from a t...</td>
-      <td>2020.0</td>
-      <td>2020-08-30</td>
-      <td>&lt;AUTHOR&gt;&lt;FULLNAME&gt;Cao P&lt;FIRSTNAME&gt;Peng&lt;LASTNAM...</td>
-      <td>{"volume": "240", "journalIssueId": 2994915, "...</td>
-      <td>eng</td>
-      <td>"Undetermined"</td>
-      <td>{"pubType": ["Journal Article"]}</td>
-      <td>NaN</td>
-      <td>NaN</td>
-      <td>0</td>
-      <td>N</td>
-      <td>N</td>
-    </tr>
-    <tr>
-      <th>CBA</th>
-      <td>5f69e54965a250f0edc626c8</td>
-      <td>NaN</td>
-      <td>NaN</td>
-      <td>10.1080/10020070312331344530</td>
-      <td>Construction of a DNA vaccine encoding the rec...</td>
-      <td>2006.0</td>
-      <td>2010-11-26</td>
-      <td>&lt;AUTHOR&gt;&lt;FULLNAME&gt;Xie Li&lt;LASTNAME&gt;Xie Li &lt;AFFI...</td>
-      <td>{"issue": "8", "volume": "26", "journalIssueId...</td>
-      <td>chi</td>
-      <td>NaN</td>
-      <td>{"pubType": ["Research article"]}</td>
-      <td>NaN</td>
-      <td>{"keyword": ["DNA vaccine", "Spike protein", "...</td>
-      <td>0</td>
-      <td>N</td>
-      <td>N</td>
-    </tr>
-    <tr>
-      <th>CTX</th>
-      <td>5f69ebc365a250f0edc6a9dc</td>
-      <td>NaN</td>
-      <td>NaN</td>
-      <td>NaN</td>
-      <td>Combating the threat of zoonotic infections.</td>
-      <td>2008.0</td>
-      <td>2010-12-03</td>
-      <td>&lt;AUTHOR&gt;&lt;FULLNAME&gt;Krijnse LockeR J&lt;LASTNAME&gt;Kr...</td>
-      <td>{"issue": "s1", "volume": "58", "journalIssueI...</td>
-      <td>eng</td>
-      <td>NaN</td>
-      <td>NaN</td>
-      <td>{"meshHeading": [{"majorTopic_YN": "N", "descr...</td>
-      <td>NaN</td>
-      <td>0</td>
-      <td>N</td>
-      <td>N</td>
-    </tr>
-    <tr>
-      <th>ETH</th>
-      <td>5f69e80565a250f0edc65f8e</td>
-      <td>NaN</td>
-      <td>NaN</td>
-      <td>NaN</td>
-      <td>Bat as the animal origin of SARS-CoV and reser...</td>
-      <td>2009.0</td>
-      <td>2011-02-03</td>
-      <td>&lt;AUTHOR&gt;&lt;FULLNAME&gt;Li S&lt;LASTNAME&gt;Li &lt;AFFILIATIO...</td>
-      <td>NaN</td>
-      <td>eng</td>
-      <td>NaN</td>
-      <td>{"pubType": ["Dissertation"]}</td>
-      <td>NaN</td>
-      <td>{"keyword": ["Genetics", "Microbiology", "Vete...</td>
-      <td>0</td>
-      <td>N</td>
-      <td>N</td>
-    </tr>
-    <tr>
-      <th>HIR</th>
-      <td>5f69e5dd65a250f0edc63360</td>
-      <td>NaN</td>
-      <td>NaN</td>
-      <td>NaN</td>
-      <td>Hospital management of adults with Severe Acut...</td>
-      <td>2004.0</td>
-      <td>2008-12-17</td>
-      <td>NaN</td>
-      <td>NaN</td>
-      <td>eng</td>
-      <td>NaN</td>
-      <td>{"pubType": ["Practice Guideline"]}</td>
-      <td>NaN</td>
-      <td>{"keyword": ["Infection", "Viruses", "Safety",...</td>
-      <td>0</td>
-      <td>N</td>
-      <td>N</td>
-    </tr>
-    <tr>
       <th>MED</th>
       <td>5f69d6fa65a250f0edc4ee5c</td>
       <td>32837036.0</td>
@@ -4037,66 +3940,6 @@ covid_papers.groupby(&#39;source&#39;).first()</code></pre>
       <td>0</td>
       <td>N</td>
       <td>Y</td>
-    </tr>
-    <tr>
-      <th>PAT</th>
-      <td>5f69e34f65a250f0edc5fdbb</td>
-      <td>NaN</td>
-      <td>NaN</td>
-      <td>NaN</td>
-      <td>TRANSGENIC MOUSE LINES EXPRESSING HUMAN ACE2 A...</td>
-      <td>2008.0</td>
-      <td>2007-01-11</td>
-      <td>&lt;AUTHOR&gt;&lt;FULLNAME&gt;CHAN TEH-SHENG&lt;LASTNAME&gt;CHAN...</td>
-      <td>NaN</td>
-      <td>eng</td>
-      <td>NaN</td>
-      <td>{"pubType": ["Patent"]}</td>
-      <td>NaN</td>
-      <td>NaN</td>
-      <td>0</td>
-      <td>N</td>
-      <td>N</td>
-    </tr>
-    <tr>
-      <th>PMC</th>
-      <td>5f69d6fa65a250f0edc4ee61</td>
-      <td>NaN</td>
-      <td>PMC7480804</td>
-      <td>10.1016/s1473-3099(19)30181-1</td>
-      <td>Interaction of SARS-CoV-2 and Other Coronaviru...</td>
-      <td>2020.0</td>
-      <td>2020-09-13</td>
-      <td>&lt;AUTHOR&gt;&lt;FULLNAME&gt;Davidson A&lt;FIRSTNAME&gt;Anne M....</td>
-      <td>{"journalIssueId": 2991812, "dateOfPublication...</td>
-      <td>eng</td>
-      <td>"Undetermined"</td>
-      <td>{"pubType": ["review-article", "Review", "Jour...</td>
-      <td>NaN</td>
-      <td>{"keyword": ["China", "Serine", "Coronavirus",...</td>
-      <td>0</td>
-      <td>N</td>
-      <td>Y</td>
-    </tr>
-    <tr>
-      <th>PPR</th>
-      <td>5f69d6fa65a250f0edc4ee60</td>
-      <td>NaN</td>
-      <td>NaN</td>
-      <td>10.20944/preprints202008.0312.v1</td>
-      <td>Virion Structure and Mechanism of Propagation ...</td>
-      <td>2020.0</td>
-      <td>2020-08-16</td>
-      <td>&lt;AUTHOR&gt;&lt;FULLNAME&gt;Ghosh S&lt;FIRSTNAME&gt;Swapan&lt;LAS...</td>
-      <td>NaN</td>
-      <td>NaN</td>
-      <td>NaN</td>
-      <td>{"pubType": ["Preprint"]}</td>
-      <td>NaN</td>
-      <td>{"keyword": ["Neutralizing Antibodies", "Longi...</td>
-      <td>0</td>
-      <td>N</td>
-      <td>N</td>
     </tr>
   </tbody>
 </table>
@@ -4162,106 +4005,6 @@ covid_papers.groupby(&#39;source&#39;).last()</code></pre>
   </thead>
   <tbody>
     <tr>
-      <th>AGR</th>
-      <td>5f69f16f65a250f0edc71d24</td>
-      <td>NaN</td>
-      <td>NaN</td>
-      <td>10.4315/0362-028x-50.10.862</td>
-      <td>The organization and expression of coronavirus...</td>
-      <td>1987.0</td>
-      <td>1988-06-24</td>
-      <td>&lt;AUTHOR&gt;&lt;FULLNAME&gt;Siddell S&lt;LASTNAME&gt;Siddell &lt;...</td>
-      <td>{"issue": "32", "journalIssueId": 1410212, "da...</td>
-      <td>eng</td>
-      <td>"Undetermined"</td>
-      <td>{"pubType": ["Journal Article"]}</td>
-      <td>NaN</td>
-      <td>NaN</td>
-      <td>0</td>
-      <td>N</td>
-      <td>N</td>
-    </tr>
-    <tr>
-      <th>CBA</th>
-      <td>5f69f0cf65a250f0edc7103d</td>
-      <td>NaN</td>
-      <td>NaN</td>
-      <td>10.1080/10020070312331344530</td>
-      <td>Isolation and purification of the virus of cor...</td>
-      <td>1994.0</td>
-      <td>2006-01-13</td>
-      <td>&lt;AUTHOR&gt;&lt;FULLNAME&gt;Lu Ping&lt;LASTNAME&gt;Lu Ping &lt;AF...</td>
-      <td>{"issue": "1", "volume": "12", "journalIssueId...</td>
-      <td>chi</td>
-      <td>NaN</td>
-      <td>{"pubType": ["Research article"]}</td>
-      <td>NaN</td>
-      <td>{"keyword": ["DNA sequencing", "Mutation", "Cl...</td>
-      <td>0</td>
-      <td>N</td>
-      <td>N</td>
-    </tr>
-    <tr>
-      <th>CTX</th>
-      <td>5f69f00f65a250f0edc700b7</td>
-      <td>NaN</td>
-      <td>NaN</td>
-      <td>NaN</td>
-      <td>Crystal structure of a coronavirus main protei...</td>
-      <td>2002.0</td>
-      <td>2013-12-09</td>
-      <td>&lt;AUTHOR&gt;&lt;FULLNAME&gt;Anand K&lt;LASTNAME&gt;Anand &lt;AFFI...</td>
-      <td>{"issue": "s1", "volume": "58", "journalIssueI...</td>
-      <td>eng</td>
-      <td>NaN</td>
-      <td>NaN</td>
-      <td>{"meshHeading": [{"majorTopic_YN": "N", "descr...</td>
-      <td>NaN</td>
-      <td>0</td>
-      <td>N</td>
-      <td>N</td>
-    </tr>
-    <tr>
-      <th>ETH</th>
-      <td>5f69ee9365a250f0edc6e2d7</td>
-      <td>NaN</td>
-      <td>NaN</td>
-      <td>NaN</td>
-      <td>IBV D-RNAs as delivery vectors for heterologou...</td>
-      <td>2002.0</td>
-      <td>2010-06-18</td>
-      <td>&lt;AUTHOR&gt;&lt;FULLNAME&gt;Hackney K&lt;LASTNAME&gt;Hackney &lt;...</td>
-      <td>NaN</td>
-      <td>eng</td>
-      <td>NaN</td>
-      <td>{"pubType": ["Dissertation"]}</td>
-      <td>NaN</td>
-      <td>{"keyword": ["Genetics", "Biochemistry", "Muta...</td>
-      <td>0</td>
-      <td>N</td>
-      <td>N</td>
-    </tr>
-    <tr>
-      <th>HIR</th>
-      <td>5f69e5dd65a250f0edc63360</td>
-      <td>NaN</td>
-      <td>NaN</td>
-      <td>NaN</td>
-      <td>Hospital management of adults with Severe Acut...</td>
-      <td>2004.0</td>
-      <td>2008-12-17</td>
-      <td>NaN</td>
-      <td>NaN</td>
-      <td>eng</td>
-      <td>NaN</td>
-      <td>{"pubType": ["Practice Guideline"]}</td>
-      <td>NaN</td>
-      <td>{"keyword": ["Infection", "Viruses", "Safety",...</td>
-      <td>0</td>
-      <td>N</td>
-      <td>N</td>
-    </tr>
-    <tr>
       <th>MED</th>
       <td>5f69f29165a250f0edc7340f</td>
       <td>28590695.0</td>
@@ -4280,66 +4023,6 @@ covid_papers.groupby(&#39;source&#39;).last()</code></pre>
       <td>0</td>
       <td>N</td>
       <td>Y</td>
-    </tr>
-    <tr>
-      <th>PAT</th>
-      <td>5f69f1e565a250f0edc726c3</td>
-      <td>NaN</td>
-      <td>NaN</td>
-      <td>NaN</td>
-      <td>VACCINE FOR NEONATAL CALF DIARRHEA</td>
-      <td>1975.0</td>
-      <td>1973-10-12</td>
-      <td>&lt;AUTHOR&gt;&lt;FULLNAME&gt;MEBUS CHARLES A&lt;LASTNAME&gt;MEB...</td>
-      <td>NaN</td>
-      <td>eng</td>
-      <td>NaN</td>
-      <td>{"pubType": ["Patent"]}</td>
-      <td>NaN</td>
-      <td>NaN</td>
-      <td>0</td>
-      <td>N</td>
-      <td>N</td>
-    </tr>
-    <tr>
-      <th>PMC</th>
-      <td>5f69f29065a250f0edc733f1</td>
-      <td>NaN</td>
-      <td>PMC2297516</td>
-      <td>10.1890/1051-0761(2000)010[0115:snzfdw]2.0.co;2</td>
-      <td>Forty-Third Annual Meeting of the British Medi...</td>
-      <td>1875.0</td>
-      <td>2009-11-19</td>
-      <td>&lt;AUTHOR&gt;&lt;FULLNAME&gt;Harcourt-Brown F&lt;FIRSTNAME&gt;F...</td>
-      <td>{"issue": "765", "volume": "2", "journalIssueI...</td>
-      <td>eng</td>
-      <td>"Undetermined"</td>
-      <td>{"pubType": ["meeting-report", "Meeting Report"]}</td>
-      <td>NaN</td>
-      <td>{"keyword": ["Wastewater", "Pathogen", "Treatm...</td>
-      <td>0</td>
-      <td>N</td>
-      <td>N</td>
-    </tr>
-    <tr>
-      <th>PPR</th>
-      <td>5f69eaec65a250f0edc698de</td>
-      <td>NaN</td>
-      <td>NaN</td>
-      <td>10.7287/peerj.preprints.2351v1</td>
-      <td>The evidence of porcine hemagglutinating encep...</td>
-      <td>2016.0</td>
-      <td>2018-07-10</td>
-      <td>&lt;AUTHOR&gt;&lt;FULLNAME&gt;Li Z&lt;FIRSTNAME&gt;Zi&lt;LASTNAME&gt;L...</td>
-      <td>NaN</td>
-      <td>NaN</td>
-      <td>NaN</td>
-      <td>{"pubType": ["Preprint"]}</td>
-      <td>NaN</td>
-      <td>{"keyword": ["Depression", "Anxiety", "Chronic...</td>
-      <td>0</td>
-      <td>N</td>
-      <td>N</td>
     </tr>
   </tbody>
 </table>
@@ -4422,284 +4105,6 @@ covid_papers.groupby(&#39;source&#39;).apply(lambda df: df.iloc[:3])</code></pre
   </thead>
   <tbody>
     <tr>
-      <th rowspan="3" valign="top">AGR</th>
-      <th>50672</th>
-      <td>5f69dfd965a250f0edc5b44c</td>
-      <td>NaN</td>
-      <td>NaN</td>
-      <td>NaN</td>
-      <td>The important role of polysaccharides from a t...</td>
-      <td>2020.0</td>
-      <td>2020-08-30</td>
-      <td>&lt;AUTHOR&gt;&lt;FULLNAME&gt;Cao P&lt;FIRSTNAME&gt;Peng&lt;LASTNAM...</td>
-      <td>{"volume": "240", "journalIssueId": 2994915, "...</td>
-      <td>eng</td>
-      <td>"Undetermined"</td>
-      <td>{"pubType": ["Journal Article"]}</td>
-      <td>NaN</td>
-      <td>NaN</td>
-      <td>0</td>
-      <td>N</td>
-      <td>N</td>
-      <td>35</td>
-    </tr>
-    <tr>
-      <th>54418</th>
-      <td>5f69e08865a250f0edc5c2ee</td>
-      <td>NaN</td>
-      <td>NaN</td>
-      <td>NaN</td>
-      <td>The Middle East Respiratory Syndrome Coronavir...</td>
-      <td>2015.0</td>
-      <td>2016-05-10</td>
-      <td>&lt;AUTHOR&gt;&lt;FULLNAME&gt;JÃ³zefiak A&lt;FIRSTNAME&gt;Agata&lt;...</td>
-      <td>{"issue": "4", "volume": "15", "journalIssueId...</td>
-      <td>eng</td>
-      <td>"Undetermined"</td>
-      <td>{"pubType": ["Journal Article"]}</td>
-      <td>NaN</td>
-      <td>NaN</td>
-      <td>0</td>
-      <td>N</td>
-      <td>N</td>
-      <td>35</td>
-    </tr>
-    <tr>
-      <th>81491</th>
-      <td>5f69e58d65a250f0edc62caf</td>
-      <td>NaN</td>
-      <td>NaN</td>
-      <td>10.1016/j.fm.2011.12.009</td>
-      <td>Stability of bovine coronavirus on lettuce sur...</td>
-      <td>2012.0</td>
-      <td>2012-09-23</td>
-      <td>&lt;AUTHOR&gt;&lt;FULLNAME&gt;Mullis L&lt;FIRSTNAME&gt;Lisa&lt;LAST...</td>
-      <td>{"issue": "1", "volume": "30", "journalIssueId...</td>
-      <td>eng</td>
-      <td>"Undetermined"</td>
-      <td>{"pubType": ["Journal Article"]}</td>
-      <td>NaN</td>
-      <td>NaN</td>
-      <td>2</td>
-      <td>N</td>
-      <td>N</td>
-      <td>35</td>
-    </tr>
-    <tr>
-      <th rowspan="3" valign="top">CBA</th>
-      <th>79980</th>
-      <td>5f69e54965a250f0edc626c8</td>
-      <td>NaN</td>
-      <td>NaN</td>
-      <td>NaN</td>
-      <td>Construction of a DNA vaccine encoding the rec...</td>
-      <td>NaN</td>
-      <td>2010-11-26</td>
-      <td>&lt;AUTHOR&gt;&lt;FULLNAME&gt;Xie Li&lt;LASTNAME&gt;Xie Li &lt;AFFI...</td>
-      <td>NaN</td>
-      <td>chi</td>
-      <td>NaN</td>
-      <td>{"pubType": ["Research article"]}</td>
-      <td>NaN</td>
-      <td>{"keyword": ["DNA vaccine", "Spike protein", "...</td>
-      <td>0</td>
-      <td>N</td>
-      <td>N</td>
-      <td>282</td>
-    </tr>
-    <tr>
-      <th>81102</th>
-      <td>5f69e57b65a250f0edc62b2a</td>
-      <td>NaN</td>
-      <td>NaN</td>
-      <td>NaN</td>
-      <td>Serological relationships of the human coronav...</td>
-      <td>2006.0</td>
-      <td>2008-07-29</td>
-      <td>&lt;AUTHOR&gt;&lt;FULLNAME&gt;Wang Yadi&lt;LASTNAME&gt;Wang Yadi...</td>
-      <td>{"issue": "8", "volume": "26", "journalIssueId...</td>
-      <td>chi</td>
-      <td>NaN</td>
-      <td>{"pubType": ["Research article"]}</td>
-      <td>NaN</td>
-      <td>{"keyword": ["Serology", "Corona virus", "Coro...</td>
-      <td>0</td>
-      <td>N</td>
-      <td>N</td>
-      <td>282</td>
-    </tr>
-    <tr>
-      <th>81738</th>
-      <td>5f69e59965a250f0edc62da6</td>
-      <td>NaN</td>
-      <td>NaN</td>
-      <td>NaN</td>
-      <td>Comparative Analysis and Evolution Studies on ...</td>
-      <td>2003.0</td>
-      <td>2006-04-20</td>
-      <td>&lt;AUTHOR&gt;&lt;FULLNAME&gt;Ma Xiangru&lt;LASTNAME&gt;Ma Xiang...</td>
-      <td>{"issue": "6", "volume": "22", "journalIssueId...</td>
-      <td>chi</td>
-      <td>NaN</td>
-      <td>{"pubType": ["Research article"]}</td>
-      <td>NaN</td>
-      <td>{"keyword": ["Evolution", "Comparative genomic...</td>
-      <td>0</td>
-      <td>N</td>
-      <td>N</td>
-      <td>282</td>
-    </tr>
-    <tr>
-      <th rowspan="3" valign="top">CTX</th>
-      <th>113536</th>
-      <td>5f69ebc365a250f0edc6a9dc</td>
-      <td>NaN</td>
-      <td>NaN</td>
-      <td>NaN</td>
-      <td>Combating the threat of zoonotic infections.</td>
-      <td>2008.0</td>
-      <td>2010-12-03</td>
-      <td>NaN</td>
-      <td>NaN</td>
-      <td>eng</td>
-      <td>NaN</td>
-      <td>NaN</td>
-      <td>{"meshHeading": [{"majorTopic_YN": "N", "descr...</td>
-      <td>NaN</td>
-      <td>0</td>
-      <td>N</td>
-      <td>N</td>
-      <td>3</td>
-    </tr>
-    <tr>
-      <th>114908</th>
-      <td>5f69ec0865a250f0edc6af38</td>
-      <td>NaN</td>
-      <td>NaN</td>
-      <td>NaN</td>
-      <td>A cell-biological analysis of the corona virus...</td>
-      <td>1994.0</td>
-      <td>2012-07-19</td>
-      <td>&lt;AUTHOR&gt;&lt;FULLNAME&gt;Krijnse LockeR J&lt;LASTNAME&gt;Kr...</td>
-      <td>NaN</td>
-      <td>eng</td>
-      <td>NaN</td>
-      <td>NaN</td>
-      <td>NaN</td>
-      <td>NaN</td>
-      <td>0</td>
-      <td>N</td>
-      <td>N</td>
-      <td>3</td>
-    </tr>
-    <tr>
-      <th>135771</th>
-      <td>5f69f00f65a250f0edc700b7</td>
-      <td>NaN</td>
-      <td>NaN</td>
-      <td>NaN</td>
-      <td>Crystal structure of a coronavirus main protei...</td>
-      <td>2002.0</td>
-      <td>2013-12-09</td>
-      <td>&lt;AUTHOR&gt;&lt;FULLNAME&gt;Anand K&lt;LASTNAME&gt;Anand &lt;AFFI...</td>
-      <td>{"issue": "s1", "volume": "58", "journalIssueI...</td>
-      <td>eng</td>
-      <td>NaN</td>
-      <td>NaN</td>
-      <td>NaN</td>
-      <td>NaN</td>
-      <td>0</td>
-      <td>N</td>
-      <td>N</td>
-      <td>3</td>
-    </tr>
-    <tr>
-      <th rowspan="3" valign="top">ETH</th>
-      <th>94514</th>
-      <td>5f69e80565a250f0edc65f8e</td>
-      <td>NaN</td>
-      <td>NaN</td>
-      <td>NaN</td>
-      <td>Bat as the animal origin of SARS-CoV and reser...</td>
-      <td>2009.0</td>
-      <td>2011-02-03</td>
-      <td>&lt;AUTHOR&gt;&lt;FULLNAME&gt;Li S&lt;LASTNAME&gt;Li &lt;AFFILIATIO...</td>
-      <td>NaN</td>
-      <td>eng</td>
-      <td>NaN</td>
-      <td>{"pubType": ["Dissertation"]}</td>
-      <td>NaN</td>
-      <td>NaN</td>
-      <td>0</td>
-      <td>N</td>
-      <td>N</td>
-      <td>24</td>
-    </tr>
-    <tr>
-      <th>96909</th>
-      <td>5f69e87965a250f0edc668e9</td>
-      <td>NaN</td>
-      <td>NaN</td>
-      <td>NaN</td>
-      <td>Functional study of the spike protein of sever...</td>
-      <td>2007.0</td>
-      <td>2011-02-03</td>
-      <td>&lt;AUTHOR&gt;&lt;FULLNAME&gt;Du L&lt;LASTNAME&gt;Du &lt;AFFILIATIO...</td>
-      <td>NaN</td>
-      <td>eng</td>
-      <td>NaN</td>
-      <td>{"pubType": ["Dissertation"]}</td>
-      <td>NaN</td>
-      <td>NaN</td>
-      <td>0</td>
-      <td>N</td>
-      <td>N</td>
-      <td>24</td>
-    </tr>
-    <tr>
-      <th>98499</th>
-      <td>5f69e8c665a250f0edc66f1f</td>
-      <td>NaN</td>
-      <td>NaN</td>
-      <td>NaN</td>
-      <td>Cell biology and regulation of angiotensin-con...</td>
-      <td>2008.0</td>
-      <td>2010-07-07</td>
-      <td>&lt;AUTHOR&gt;&lt;FULLNAME&gt;Rushworth CA&lt;LASTNAME&gt;Rushwo...</td>
-      <td>NaN</td>
-      <td>eng</td>
-      <td>NaN</td>
-      <td>{"pubType": ["Dissertation"]}</td>
-      <td>NaN</td>
-      <td>NaN</td>
-      <td>0</td>
-      <td>N</td>
-      <td>N</td>
-      <td>24</td>
-    </tr>
-    <tr>
-      <th>HIR</th>
-      <th>83204</th>
-      <td>5f69e5dd65a250f0edc63360</td>
-      <td>NaN</td>
-      <td>NaN</td>
-      <td>NaN</td>
-      <td>Hospital management of adults with Severe Acut...</td>
-      <td>2004.0</td>
-      <td>2008-12-17</td>
-      <td>NaN</td>
-      <td>NaN</td>
-      <td>eng</td>
-      <td>NaN</td>
-      <td>{"pubType": ["Practice Guideline"]}</td>
-      <td>NaN</td>
-      <td>{"keyword": ["Infection", "Viruses", "Safety",...</td>
-      <td>0</td>
-      <td>N</td>
-      <td>N</td>
-      <td>1</td>
-    </tr>
-    <tr>
       <th rowspan="3" valign="top">MED</th>
       <th>0</th>
       <td>5f69d6fa65a250f0edc4ee5c</td>
@@ -4719,7 +4124,7 @@ covid_papers.groupby(&#39;source&#39;).apply(lambda df: df.iloc[:3])</code></pre
       <td>0</td>
       <td>N</td>
       <td>Y</td>
-      <td>113919</td>
+      <td>113916</td>
     </tr>
     <tr>
       <th>1</th>
@@ -4740,7 +4145,7 @@ covid_papers.groupby(&#39;source&#39;).apply(lambda df: df.iloc[:3])</code></pre
       <td>61</td>
       <td>N</td>
       <td>Y</td>
-      <td>113919</td>
+      <td>113916</td>
     </tr>
     <tr>
       <th>2</th>
@@ -4761,199 +4166,7 @@ covid_papers.groupby(&#39;source&#39;).apply(lambda df: df.iloc[:3])</code></pre
       <td>0</td>
       <td>N</td>
       <td>Y</td>
-      <td>113919</td>
-    </tr>
-    <tr>
-      <th rowspan="3" valign="top">PAT</th>
-      <th>69471</th>
-      <td>5f69e34f65a250f0edc5fdbb</td>
-      <td>NaN</td>
-      <td>NaN</td>
-      <td>NaN</td>
-      <td>TRANSGENIC MOUSE LINES EXPRESSING HUMAN ACE2 A...</td>
-      <td>2008.0</td>
-      <td>2007-01-11</td>
-      <td>&lt;AUTHOR&gt;&lt;FULLNAME&gt;CHAN TEH-SHENG&lt;LASTNAME&gt;CHAN...</td>
-      <td>NaN</td>
-      <td>eng</td>
-      <td>NaN</td>
-      <td>{"pubType": ["Patent"]}</td>
-      <td>NaN</td>
-      <td>NaN</td>
-      <td>0</td>
-      <td>N</td>
-      <td>N</td>
-      <td>1373</td>
-    </tr>
-    <tr>
-      <th>69526</th>
-      <td>5f69e35265a250f0edc5fdf2</td>
-      <td>NaN</td>
-      <td>NaN</td>
-      <td>NaN</td>
-      <td>Transgenic Mouse Lines Expressing Human Ace2 a...</td>
-      <td>2009.0</td>
-      <td>2007-01-11</td>
-      <td>&lt;AUTHOR&gt;&lt;FULLNAME&gt;CHAN TEH-SHENG&lt;LASTNAME&gt;CHAN...</td>
-      <td>NaN</td>
-      <td>eng</td>
-      <td>NaN</td>
-      <td>{"pubType": ["Patent"]}</td>
-      <td>NaN</td>
-      <td>NaN</td>
-      <td>0</td>
-      <td>N</td>
-      <td>N</td>
-      <td>1373</td>
-    </tr>
-    <tr>
-      <th>80787</th>
-      <td>5f69e56d65a250f0edc629ef</td>
-      <td>NaN</td>
-      <td>NaN</td>
-      <td>NaN</td>
-      <td>Purified trimeric S protein as vaccine against...</td>
-      <td>2007.0</td>
-      <td>2006-06-27</td>
-      <td>&lt;AUTHOR&gt;&lt;FULLNAME&gt;KAM YIU W&lt;LASTNAME&gt;KAM YIU W...</td>
-      <td>NaN</td>
-      <td>eng</td>
-      <td>NaN</td>
-      <td>{"pubType": ["Patent"]}</td>
-      <td>NaN</td>
-      <td>NaN</td>
-      <td>0</td>
-      <td>N</td>
-      <td>N</td>
-      <td>1373</td>
-    </tr>
-    <tr>
-      <th rowspan="3" valign="top">PMC</th>
-      <th>5</th>
-      <td>5f69d6fa65a250f0edc4ee61</td>
-      <td>NaN</td>
-      <td>PMC7480804</td>
-      <td>NaN</td>
-      <td>Interaction of SARS-CoV-2 and Other Coronaviru...</td>
-      <td>2020.0</td>
-      <td>2020-09-13</td>
-      <td>&lt;AUTHOR&gt;&lt;FULLNAME&gt;Davidson A&lt;FIRSTNAME&gt;Anne M....</td>
-      <td>{"journalIssueId": 2991812, "dateOfPublication...</td>
-      <td>eng</td>
-      <td>"Undetermined"</td>
-      <td>{"pubType": ["review-article", "Review", "Jour...</td>
-      <td>NaN</td>
-      <td>{"keyword": ["China", "Serine", "Coronavirus",...</td>
-      <td>0</td>
-      <td>N</td>
-      <td>Y</td>
-      <td>19428</td>
-    </tr>
-    <tr>
-      <th>12</th>
-      <td>5f69d6fa65a250f0edc4ee68</td>
-      <td>NaN</td>
-      <td>PMC7457103</td>
-      <td>NaN</td>
-      <td>Liver in the limelight in the corona (COVID-19...</td>
-      <td>2020.0</td>
-      <td>2020-09-10</td>
-      <td>NaN</td>
-      <td>{"issue": "16", "volume": "8", "journalIssueId...</td>
-      <td>eng</td>
-      <td>"Undetermined"</td>
-      <td>{"pubType": ["review-article", "Review", "Jour...</td>
-      <td>NaN</td>
-      <td>{"keyword": ["Liver", "Coronavirus", "Gastroin...</td>
-      <td>0</td>
-      <td>N</td>
-      <td>Y</td>
-      <td>19428</td>
-    </tr>
-    <tr>
-      <th>19</th>
-      <td>5f69d6fa65a250f0edc4ee6f</td>
-      <td>NaN</td>
-      <td>PMC7471763</td>
-      <td>NaN</td>
-      <td>Defensin 5 for prevention of SARS-CoV-2 invasi...</td>
-      <td>2020.0</td>
-      <td>2020-09-06</td>
-      <td>NaN</td>
-      <td>{"volume": "143", "journalIssueId": 3009534, "...</td>
-      <td>eng</td>
-      <td>"Undetermined"</td>
-      <td>{"pubType": ["Letter"]}</td>
-      <td>NaN</td>
-      <td>{"keyword": ["ACE2", "Paneth Cell", "Defensin ...</td>
-      <td>0</td>
-      <td>N</td>
-      <td>Y</td>
-      <td>19428</td>
-    </tr>
-    <tr>
-      <th rowspan="3" valign="top">PPR</th>
-      <th>4</th>
-      <td>5f69d6fa65a250f0edc4ee60</td>
-      <td>NaN</td>
-      <td>NaN</td>
-      <td>10.20944/preprints202008.0312.v1</td>
-      <td>Virion Structure and Mechanism of Propagation ...</td>
-      <td>2020.0</td>
-      <td>2020-08-16</td>
-      <td>&lt;AUTHOR&gt;&lt;FULLNAME&gt;Ghosh S&lt;FIRSTNAME&gt;Swapan&lt;LAS...</td>
-      <td>NaN</td>
-      <td>NaN</td>
-      <td>NaN</td>
-      <td>{"pubType": ["Preprint"]}</td>
-      <td>NaN</td>
-      <td>NaN</td>
-      <td>0</td>
-      <td>N</td>
-      <td>N</td>
-      <td>13807</td>
-    </tr>
-    <tr>
-      <th>246</th>
-      <td>5f69d70465a250f0edc4ef52</td>
-      <td>NaN</td>
-      <td>NaN</td>
-      <td>10.1101/2020.08.28.271601</td>
-      <td>Sequence analysis of Indian SARS-CoV-2 isolate...</td>
-      <td>2020.0</td>
-      <td>2020-08-30</td>
-      <td>&lt;AUTHOR&gt;&lt;FULLNAME&gt;Dash P&lt;FIRSTNAME&gt;Pujarini&lt;LA...</td>
-      <td>NaN</td>
-      <td>NaN</td>
-      <td>NaN</td>
-      <td>{"pubType": ["Preprint"]}</td>
-      <td>NaN</td>
-      <td>NaN</td>
-      <td>0</td>
-      <td>N</td>
-      <td>N</td>
-      <td>13807</td>
-    </tr>
-    <tr>
-      <th>329</th>
-      <td>5f69d70765a250f0edc4efa5</td>
-      <td>NaN</td>
-      <td>NaN</td>
-      <td>10.1101/2020.08.17.253682</td>
-      <td>Transcriptomic profiling of human corona virus...</td>
-      <td>2020.0</td>
-      <td>2020-08-19</td>
-      <td>&lt;AUTHOR&gt;&lt;FULLNAME&gt;Friedman N&lt;FIRSTNAME&gt;Nehemya...</td>
-      <td>NaN</td>
-      <td>NaN</td>
-      <td>NaN</td>
-      <td>{"pubType": ["Preprint"]}</td>
-      <td>NaN</td>
-      <td>NaN</td>
-      <td>0</td>
-      <td>N</td>
-      <td>N</td>
-      <td>13807</td>
+      <td>113916</td>
     </tr>
   </tbody>
 </table>
@@ -5023,410 +4236,6 @@ covid_papers.groupby(&#39;source&#39;).apply(lambda df: df.iloc[-5:])</code></pr
   </thead>
   <tbody>
     <tr>
-      <th rowspan="5" valign="top">AGR</th>
-      <th>139938</th>
-      <td>5f69f0d865a250f0edc710fe</td>
-      <td>NaN</td>
-      <td>NaN</td>
-      <td>NaN</td>
-      <td>Feline coronavirus in the multicat household.</td>
-      <td>1994.0</td>
-      <td>1994-08-18</td>
-      <td>&lt;AUTHOR&gt;&lt;FULLNAME&gt;Addie DD&lt;LASTNAME&gt;Addie &lt;AFF...</td>
-      <td>{"issue": "3", "volume": "22", "journalIssueId...</td>
-      <td>eng</td>
-      <td>"Undetermined"</td>
-      <td>{"pubType": ["Journal Article"]}</td>
-      <td>NaN</td>
-      <td>NaN</td>
-      <td>0</td>
-      <td>N</td>
-      <td>N</td>
-      <td>35</td>
-    </tr>
-    <tr>
-      <th>140353</th>
-      <td>5f69f0ea65a250f0edc7129d</td>
-      <td>NaN</td>
-      <td>NaN</td>
-      <td>NaN</td>
-      <td>Feline coronavirus is not a major caused of ne...</td>
-      <td>1993.0</td>
-      <td>1994-01-07</td>
-      <td>&lt;AUTHOR&gt;&lt;FULLNAME&gt;Addie DD&lt;LASTNAME&gt;Addie &lt;AFF...</td>
-      <td>{"issue": "5", "volume": "21", "journalIssueId...</td>
-      <td>eng</td>
-      <td>"Undetermined"</td>
-      <td>{"pubType": ["Journal Article"]}</td>
-      <td>NaN</td>
-      <td>NaN</td>
-      <td>3</td>
-      <td>N</td>
-      <td>N</td>
-      <td>35</td>
-    </tr>
-    <tr>
-      <th>140440</th>
-      <td>5f69f0f065a250f0edc712f4</td>
-      <td>NaN</td>
-      <td>NaN</td>
-      <td>NaN</td>
-      <td>The feline coronavirus infections: feline infe...</td>
-      <td>1991.0</td>
-      <td>1991-05-10</td>
-      <td>&lt;AUTHOR&gt;&lt;FULLNAME&gt;Grahn BH&lt;LASTNAME&gt;Grahn &lt;AFF...</td>
-      <td>{"issue": "4", "volume": "86", "journalIssueId...</td>
-      <td>eng</td>
-      <td>"Undetermined"</td>
-      <td>{"pubType": ["Journal Article"]}</td>
-      <td>NaN</td>
-      <td>NaN</td>
-      <td>1</td>
-      <td>N</td>
-      <td>N</td>
-      <td>35</td>
-    </tr>
-    <tr>
-      <th>142874</th>
-      <td>5f69f16665a250f0edc71c76</td>
-      <td>NaN</td>
-      <td>NaN</td>
-      <td>10.4315/0362-028x-50.10.862</td>
-      <td>Antiviral substances in raw bovine milk active...</td>
-      <td>1987.0</td>
-      <td>1987-11-13</td>
-      <td>&lt;AUTHOR&gt;&lt;FULLNAME&gt;Panon G&lt;LASTNAME&gt;Panon &lt;AFFI...</td>
-      <td>{"issue": "10", "volume": "50", "journalIssueI...</td>
-      <td>eng</td>
-      <td>"Undetermined"</td>
-      <td>{"pubType": ["Journal Article"]}</td>
-      <td>NaN</td>
-      <td>NaN</td>
-      <td>1</td>
-      <td>N</td>
-      <td>N</td>
-      <td>35</td>
-    </tr>
-    <tr>
-      <th>143048</th>
-      <td>5f69f16f65a250f0edc71d24</td>
-      <td>NaN</td>
-      <td>NaN</td>
-      <td>NaN</td>
-      <td>The organization and expression of coronavirus...</td>
-      <td>1987.0</td>
-      <td>1988-06-24</td>
-      <td>&lt;AUTHOR&gt;&lt;FULLNAME&gt;Siddell S&lt;LASTNAME&gt;Siddell &lt;...</td>
-      <td>{"issue": "32", "journalIssueId": 1410212, "da...</td>
-      <td>eng</td>
-      <td>"Undetermined"</td>
-      <td>{"pubType": ["Journal Article"]}</td>
-      <td>NaN</td>
-      <td>NaN</td>
-      <td>0</td>
-      <td>N</td>
-      <td>N</td>
-      <td>35</td>
-    </tr>
-    <tr>
-      <th rowspan="5" valign="top">CBA</th>
-      <th>137119</th>
-      <td>5f69f05265a250f0edc705fb</td>
-      <td>NaN</td>
-      <td>NaN</td>
-      <td>NaN</td>
-      <td>Establishment and rudimentary application of r...</td>
-      <td>2001.0</td>
-      <td>2006-03-23</td>
-      <td>&lt;AUTHOR&gt;&lt;FULLNAME&gt;Qiao Jun&lt;LASTNAME&gt;Qiao Jun &lt;...</td>
-      <td>{"issue": "1", "volume": "10", "journalIssueId...</td>
-      <td>chi</td>
-      <td>NaN</td>
-      <td>NaN</td>
-      <td>NaN</td>
-      <td>{"keyword": ["RT-PCR ", "Canine distemper viru...</td>
-      <td>0</td>
-      <td>N</td>
-      <td>N</td>
-      <td>282</td>
-    </tr>
-    <tr>
-      <th>137397</th>
-      <td>5f69f06065a250f0edc70711</td>
-      <td>NaN</td>
-      <td>NaN</td>
-      <td>NaN</td>
-      <td>Indirect ELISA for detecting serum antibodies ...</td>
-      <td>1999.0</td>
-      <td>2006-01-13</td>
-      <td>&lt;AUTHOR&gt;&lt;FULLNAME&gt;Fan Zhiqiang&lt;LASTNAME&gt;Fan Zh...</td>
-      <td>{"issue": "2", "volume": "19", "journalIssueId...</td>
-      <td>chi</td>
-      <td>NaN</td>
-      <td>NaN</td>
-      <td>NaN</td>
-      <td>NaN</td>
-      <td>0</td>
-      <td>N</td>
-      <td>N</td>
-      <td>282</td>
-    </tr>
-    <tr>
-      <th>138229</th>
-      <td>5f69f08765a250f0edc70a51</td>
-      <td>NaN</td>
-      <td>NaN</td>
-      <td>NaN</td>
-      <td>Genetic variation of mRNA1 ORF1 of avian infec...</td>
-      <td>2004.0</td>
-      <td>2006-04-20</td>
-      <td>&lt;AUTHOR&gt;&lt;FULLNAME&gt;Liu Shengwang&lt;LASTNAME&gt;Liu S...</td>
-      <td>{"issue": "4", "volume": "20", "journalIssueId...</td>
-      <td>chi</td>
-      <td>NaN</td>
-      <td>{"pubType": ["Research article"]}</td>
-      <td>NaN</td>
-      <td>{"keyword": ["DNA sequencing", "Mutation", "Cl...</td>
-      <td>0</td>
-      <td>N</td>
-      <td>N</td>
-      <td>282</td>
-    </tr>
-    <tr>
-      <th>139281</th>
-      <td>5f69f0b965a250f0edc70e6d</td>
-      <td>NaN</td>
-      <td>NaN</td>
-      <td>NaN</td>
-      <td>Application of electron microscopy to the diag...</td>
-      <td>1997.0</td>
-      <td>2006-01-13</td>
-      <td>&lt;AUTHOR&gt;&lt;FULLNAME&gt;Chen Dehui&lt;LASTNAME&gt;Chen Deh...</td>
-      <td>{"issue": "5", "volume": "16", "journalIssueId...</td>
-      <td>chi</td>
-      <td>NaN</td>
-      <td>NaN</td>
-      <td>NaN</td>
-      <td>NaN</td>
-      <td>0</td>
-      <td>N</td>
-      <td>N</td>
-      <td>282</td>
-    </tr>
-    <tr>
-      <th>139745</th>
-      <td>5f69f0cf65a250f0edc7103d</td>
-      <td>NaN</td>
-      <td>NaN</td>
-      <td>NaN</td>
-      <td>Isolation and purification of the virus of cor...</td>
-      <td>1994.0</td>
-      <td>2006-01-13</td>
-      <td>&lt;AUTHOR&gt;&lt;FULLNAME&gt;Lu Ping&lt;LASTNAME&gt;Lu Ping &lt;AF...</td>
-      <td>{"issue": "1", "volume": "12", "journalIssueId...</td>
-      <td>chi</td>
-      <td>NaN</td>
-      <td>NaN</td>
-      <td>NaN</td>
-      <td>NaN</td>
-      <td>0</td>
-      <td>N</td>
-      <td>N</td>
-      <td>282</td>
-    </tr>
-    <tr>
-      <th rowspan="3" valign="top">CTX</th>
-      <th>113536</th>
-      <td>5f69ebc365a250f0edc6a9dc</td>
-      <td>NaN</td>
-      <td>NaN</td>
-      <td>NaN</td>
-      <td>Combating the threat of zoonotic infections.</td>
-      <td>2008.0</td>
-      <td>2010-12-03</td>
-      <td>NaN</td>
-      <td>NaN</td>
-      <td>eng</td>
-      <td>NaN</td>
-      <td>NaN</td>
-      <td>{"meshHeading": [{"majorTopic_YN": "N", "descr...</td>
-      <td>NaN</td>
-      <td>0</td>
-      <td>N</td>
-      <td>N</td>
-      <td>3</td>
-    </tr>
-    <tr>
-      <th>114908</th>
-      <td>5f69ec0865a250f0edc6af38</td>
-      <td>NaN</td>
-      <td>NaN</td>
-      <td>NaN</td>
-      <td>A cell-biological analysis of the corona virus...</td>
-      <td>1994.0</td>
-      <td>2012-07-19</td>
-      <td>&lt;AUTHOR&gt;&lt;FULLNAME&gt;Krijnse LockeR J&lt;LASTNAME&gt;Kr...</td>
-      <td>NaN</td>
-      <td>eng</td>
-      <td>NaN</td>
-      <td>NaN</td>
-      <td>NaN</td>
-      <td>NaN</td>
-      <td>0</td>
-      <td>N</td>
-      <td>N</td>
-      <td>3</td>
-    </tr>
-    <tr>
-      <th>135771</th>
-      <td>5f69f00f65a250f0edc700b7</td>
-      <td>NaN</td>
-      <td>NaN</td>
-      <td>NaN</td>
-      <td>Crystal structure of a coronavirus main protei...</td>
-      <td>2002.0</td>
-      <td>2013-12-09</td>
-      <td>&lt;AUTHOR&gt;&lt;FULLNAME&gt;Anand K&lt;LASTNAME&gt;Anand &lt;AFFI...</td>
-      <td>{"issue": "s1", "volume": "58", "journalIssueI...</td>
-      <td>eng</td>
-      <td>NaN</td>
-      <td>NaN</td>
-      <td>NaN</td>
-      <td>NaN</td>
-      <td>0</td>
-      <td>N</td>
-      <td>N</td>
-      <td>3</td>
-    </tr>
-    <tr>
-      <th rowspan="5" valign="top">ETH</th>
-      <th>125320</th>
-      <td>5f69ee0765a250f0edc6d7e4</td>
-      <td>NaN</td>
-      <td>NaN</td>
-      <td>NaN</td>
-      <td>Interaction of the coronavirus nucleocapsid pr...</td>
-      <td>2004.0</td>
-      <td>2010-06-18</td>
-      <td>&lt;AUTHOR&gt;&lt;FULLNAME&gt;Wurm T&lt;LASTNAME&gt;Wurm &lt;AFFILI...</td>
-      <td>NaN</td>
-      <td>eng</td>
-      <td>NaN</td>
-      <td>{"pubType": ["Dissertation"]}</td>
-      <td>NaN</td>
-      <td>NaN</td>
-      <td>0</td>
-      <td>N</td>
-      <td>N</td>
-      <td>24</td>
-    </tr>
-    <tr>
-      <th>125487</th>
-      <td>5f69ee0f65a250f0edc6d88b</td>
-      <td>NaN</td>
-      <td>NaN</td>
-      <td>NaN</td>
-      <td>Studies of the infections of wild bird populat...</td>
-      <td>2008.0</td>
-      <td>2011-04-14</td>
-      <td>&lt;AUTHOR&gt;&lt;FULLNAME&gt;Hughes LA&lt;LASTNAME&gt;Hughes &lt;A...</td>
-      <td>NaN</td>
-      <td>eng</td>
-      <td>NaN</td>
-      <td>{"pubType": ["Dissertation"]}</td>
-      <td>NaN</td>
-      <td>NaN</td>
-      <td>0</td>
-      <td>N</td>
-      <td>N</td>
-      <td>24</td>
-    </tr>
-    <tr>
-      <th>125645</th>
-      <td>5f69ee1765a250f0edc6d929</td>
-      <td>NaN</td>
-      <td>NaN</td>
-      <td>NaN</td>
-      <td>Delineation of trafficking signals in the coro...</td>
-      <td>2006.0</td>
-      <td>2010-04-12</td>
-      <td>&lt;AUTHOR&gt;&lt;FULLNAME&gt;Reed ML&lt;LASTNAME&gt;Reed &lt;AFFIL...</td>
-      <td>NaN</td>
-      <td>eng</td>
-      <td>NaN</td>
-      <td>{"pubType": ["Dissertation"]}</td>
-      <td>NaN</td>
-      <td>NaN</td>
-      <td>0</td>
-      <td>N</td>
-      <td>N</td>
-      <td>24</td>
-    </tr>
-    <tr>
-      <th>127851</th>
-      <td>5f69ee8465a250f0edc6e1c7</td>
-      <td>NaN</td>
-      <td>NaN</td>
-      <td>NaN</td>
-      <td>Acute severe asthma : viruses and eosinophilic...</td>
-      <td>1999.0</td>
-      <td>2010-07-21</td>
-      <td>&lt;AUTHOR&gt;&lt;FULLNAME&gt;Chanarin N&lt;LASTNAME&gt;Chanarin...</td>
-      <td>NaN</td>
-      <td>eng</td>
-      <td>NaN</td>
-      <td>{"pubType": ["Dissertation"]}</td>
-      <td>NaN</td>
-      <td>{"keyword": ["Microbiology", "Medicine", "Pcr;...</td>
-      <td>0</td>
-      <td>N</td>
-      <td>N</td>
-      <td>24</td>
-    </tr>
-    <tr>
-      <th>128123</th>
-      <td>5f69ee9365a250f0edc6e2d7</td>
-      <td>NaN</td>
-      <td>NaN</td>
-      <td>NaN</td>
-      <td>IBV D-RNAs as delivery vectors for heterologou...</td>
-      <td>2002.0</td>
-      <td>2010-06-18</td>
-      <td>&lt;AUTHOR&gt;&lt;FULLNAME&gt;Hackney K&lt;LASTNAME&gt;Hackney &lt;...</td>
-      <td>NaN</td>
-      <td>eng</td>
-      <td>NaN</td>
-      <td>{"pubType": ["Dissertation"]}</td>
-      <td>NaN</td>
-      <td>{"keyword": ["Genetics", "Biochemistry", "Muta...</td>
-      <td>0</td>
-      <td>N</td>
-      <td>N</td>
-      <td>24</td>
-    </tr>
-    <tr>
-      <th>HIR</th>
-      <th>83204</th>
-      <td>5f69e5dd65a250f0edc63360</td>
-      <td>NaN</td>
-      <td>NaN</td>
-      <td>NaN</td>
-      <td>Hospital management of adults with Severe Acut...</td>
-      <td>2004.0</td>
-      <td>2008-12-17</td>
-      <td>NaN</td>
-      <td>NaN</td>
-      <td>eng</td>
-      <td>NaN</td>
-      <td>{"pubType": ["Practice Guideline"]}</td>
-      <td>NaN</td>
-      <td>{"keyword": ["Infection", "Viruses", "Safety",...</td>
-      <td>0</td>
-      <td>N</td>
-      <td>N</td>
-      <td>1</td>
-    </tr>
-    <tr>
       <th rowspan="5" valign="top">MED</th>
       <th>148911</th>
       <td>5f69f29165a250f0edc7340b</td>
@@ -5446,7 +4255,7 @@ covid_papers.groupby(&#39;source&#39;).apply(lambda df: df.iloc[-5:])</code></pr
       <td>0</td>
       <td>N</td>
       <td>Y</td>
-      <td>113919</td>
+      <td>113916</td>
     </tr>
     <tr>
       <th>148912</th>
@@ -5467,7 +4276,7 @@ covid_papers.groupby(&#39;source&#39;).apply(lambda df: df.iloc[-5:])</code></pr
       <td>0</td>
       <td>N</td>
       <td>Y</td>
-      <td>113919</td>
+      <td>113916</td>
     </tr>
     <tr>
       <th>148913</th>
@@ -5488,7 +4297,7 @@ covid_papers.groupby(&#39;source&#39;).apply(lambda df: df.iloc[-5:])</code></pr
       <td>0</td>
       <td>N</td>
       <td>Y</td>
-      <td>113919</td>
+      <td>113916</td>
     </tr>
     <tr>
       <th>148914</th>
@@ -5509,7 +4318,7 @@ covid_papers.groupby(&#39;source&#39;).apply(lambda df: df.iloc[-5:])</code></pr
       <td>0</td>
       <td>N</td>
       <td>Y</td>
-      <td>113919</td>
+      <td>113916</td>
     </tr>
     <tr>
       <th>148915</th>
@@ -5530,325 +4339,7 @@ covid_papers.groupby(&#39;source&#39;).apply(lambda df: df.iloc[-5:])</code></pr
       <td>0</td>
       <td>N</td>
       <td>Y</td>
-      <td>113919</td>
-    </tr>
-    <tr>
-      <th rowspan="5" valign="top">PAT</th>
-      <th>143307</th>
-      <td>5f69f17b65a250f0edc71e27</td>
-      <td>NaN</td>
-      <td>NaN</td>
-      <td>NaN</td>
-      <td>Non-pathogenic viral agent for the prevention ...</td>
-      <td>1988.0</td>
-      <td>1986-07-09</td>
-      <td>NaN</td>
-      <td>NaN</td>
-      <td>eng</td>
-      <td>NaN</td>
-      <td>{"pubType": ["Patent"]}</td>
-      <td>NaN</td>
-      <td>NaN</td>
-      <td>0</td>
-      <td>N</td>
-      <td>N</td>
-      <td>1373</td>
-    </tr>
-    <tr>
-      <th>145353</th>
-      <td>5f69f1dc65a250f0edc72625</td>
-      <td>NaN</td>
-      <td>NaN</td>
-      <td>NaN</td>
-      <td>Vaccine for neonatal calf diarrhea</td>
-      <td>1975.0</td>
-      <td>1974-11-29</td>
-      <td>&lt;AUTHOR&gt;&lt;FULLNAME&gt;MEBUS CHARLES A&lt;LASTNAME&gt;MEB...</td>
-      <td>NaN</td>
-      <td>eng</td>
-      <td>NaN</td>
-      <td>{"pubType": ["Patent"]}</td>
-      <td>NaN</td>
-      <td>NaN</td>
-      <td>0</td>
-      <td>N</td>
-      <td>N</td>
-      <td>1373</td>
-    </tr>
-    <tr>
-      <th>145378</th>
-      <td>5f69f1de65a250f0edc7263e</td>
-      <td>NaN</td>
-      <td>NaN</td>
-      <td>NaN</td>
-      <td>Vaccine for neonatal calf diarrhea</td>
-      <td>1975.0</td>
-      <td>1974-11-29</td>
-      <td>&lt;AUTHOR&gt;&lt;FULLNAME&gt;MEBUS CHARLES A&lt;LASTNAME&gt;MEB...</td>
-      <td>NaN</td>
-      <td>eng</td>
-      <td>NaN</td>
-      <td>{"pubType": ["Patent"]}</td>
-      <td>NaN</td>
-      <td>NaN</td>
-      <td>0</td>
-      <td>N</td>
-      <td>N</td>
-      <td>1373</td>
-    </tr>
-    <tr>
-      <th>145407</th>
-      <td>5f69f1df65a250f0edc7265b</td>
-      <td>NaN</td>
-      <td>NaN</td>
-      <td>NaN</td>
-      <td>Vaccine for neonatal calf diarrhea</td>
-      <td>1975.0</td>
-      <td>1974-11-29</td>
-      <td>&lt;AUTHOR&gt;&lt;FULLNAME&gt;MEBUS CHARLES A&lt;LASTNAME&gt;MEB...</td>
-      <td>NaN</td>
-      <td>eng</td>
-      <td>NaN</td>
-      <td>{"pubType": ["Patent"]}</td>
-      <td>NaN</td>
-      <td>NaN</td>
-      <td>0</td>
-      <td>N</td>
-      <td>N</td>
-      <td>1373</td>
-    </tr>
-    <tr>
-      <th>145511</th>
-      <td>5f69f1e565a250f0edc726c3</td>
-      <td>NaN</td>
-      <td>NaN</td>
-      <td>NaN</td>
-      <td>VACCINE FOR NEONATAL CALF DIARRHEA</td>
-      <td>1975.0</td>
-      <td>1973-10-12</td>
-      <td>&lt;AUTHOR&gt;&lt;FULLNAME&gt;MEBUS CHARLES A&lt;LASTNAME&gt;MEB...</td>
-      <td>NaN</td>
-      <td>eng</td>
-      <td>NaN</td>
-      <td>{"pubType": ["Patent"]}</td>
-      <td>NaN</td>
-      <td>NaN</td>
-      <td>0</td>
-      <td>N</td>
-      <td>N</td>
-      <td>1373</td>
-    </tr>
-    <tr>
-      <th rowspan="5" valign="top">PMC</th>
-      <th>148876</th>
-      <td>5f69f28f65a250f0edc733e8</td>
-      <td>NaN</td>
-      <td>PMC534772</td>
-      <td>NaN</td>
-      <td>BIOLOGICAL SCIENCES.</td>
-      <td>1984.0</td>
-      <td>2009-11-19</td>
-      <td>NaN</td>
-      <td>{"issue": "Suppl", "volume": "81", "journalIss...</td>
-      <td>eng</td>
-      <td>"Undetermined"</td>
-      <td>{"pubType": ["Index"]}</td>
-      <td>NaN</td>
-      <td>NaN</td>
-      <td>0</td>
-      <td>Y</td>
-      <td>N</td>
-      <td>19428</td>
-    </tr>
-    <tr>
-      <th>148879</th>
-      <td>5f69f29065a250f0edc733eb</td>
-      <td>NaN</td>
-      <td>PMC2308293</td>
-      <td>NaN</td>
-      <td>The British Medical Journal.</td>
-      <td>1884.0</td>
-      <td>2009-11-19</td>
-      <td>NaN</td>
-      <td>{"issue": "1252", "volume": "2", "journalIssue...</td>
-      <td>eng</td>
-      <td>"Undetermined"</td>
-      <td>{"pubType": ["research-article", "Journal Arti...</td>
-      <td>NaN</td>
-      <td>NaN</td>
-      <td>0</td>
-      <td>N</td>
-      <td>N</td>
-      <td>19428</td>
-    </tr>
-    <tr>
-      <th>148880</th>
-      <td>5f69f29065a250f0edc733ec</td>
-      <td>NaN</td>
-      <td>PMC2322303</td>
-      <td>NaN</td>
-      <td>SEVENTY-THIRD ANNUAL MEETING OF THE British Me...</td>
-      <td>1905.0</td>
-      <td>2009-11-19</td>
-      <td>NaN</td>
-      <td>{"issue": "2337", "volume": "2", "journalIssue...</td>
-      <td>eng</td>
-      <td>"Undetermined"</td>
-      <td>{"pubType": ["meeting-report", "Meeting Report"]}</td>
-      <td>NaN</td>
-      <td>NaN</td>
-      <td>0</td>
-      <td>N</td>
-      <td>N</td>
-      <td>19428</td>
-    </tr>
-    <tr>
-      <th>148884</th>
-      <td>5f69f29065a250f0edc733f0</td>
-      <td>NaN</td>
-      <td>PMC2332244</td>
-      <td>NaN</td>
-      <td>SEVENTY-NINTH ANNUAL MEETING OF THE British Me...</td>
-      <td>1911.0</td>
-      <td>2009-11-19</td>
-      <td>NaN</td>
-      <td>{"issue": "2654", "volume": "2", "journalIssue...</td>
-      <td>eng</td>
-      <td>"Undetermined"</td>
-      <td>{"pubType": ["meeting-report", "Meeting Report"]}</td>
-      <td>NaN</td>
-      <td>NaN</td>
-      <td>0</td>
-      <td>N</td>
-      <td>N</td>
-      <td>19428</td>
-    </tr>
-    <tr>
-      <th>148885</th>
-      <td>5f69f29065a250f0edc733f1</td>
-      <td>NaN</td>
-      <td>PMC2297516</td>
-      <td>NaN</td>
-      <td>Forty-Third Annual Meeting of the British Medi...</td>
-      <td>1875.0</td>
-      <td>2009-11-19</td>
-      <td>NaN</td>
-      <td>{"issue": "765", "volume": "2", "journalIssueI...</td>
-      <td>eng</td>
-      <td>"Undetermined"</td>
-      <td>{"pubType": ["meeting-report", "Meeting Report"]}</td>
-      <td>NaN</td>
-      <td>NaN</td>
-      <td>0</td>
-      <td>N</td>
-      <td>N</td>
-      <td>19428</td>
-    </tr>
-    <tr>
-      <th rowspan="5" valign="top">PPR</th>
-      <th>107435</th>
-      <td>5f69ea7565a250f0edc69207</td>
-      <td>NaN</td>
-      <td>NaN</td>
-      <td>10.1101/090936</td>
-      <td>Lung epithelial cells have virus-specific and ...</td>
-      <td>2016.0</td>
-      <td>2018-07-10</td>
-      <td>&lt;AUTHOR&gt;&lt;FULLNAME&gt;VanLeuven JT&lt;FIRSTNAME&gt;James...</td>
-      <td>NaN</td>
-      <td>NaN</td>
-      <td>NaN</td>
-      <td>{"pubType": ["Preprint"]}</td>
-      <td>NaN</td>
-      <td>NaN</td>
-      <td>0</td>
-      <td>N</td>
-      <td>N</td>
-      <td>13807</td>
-    </tr>
-    <tr>
-      <th>107490</th>
-      <td>5f69ea7865a250f0edc6923e</td>
-      <td>NaN</td>
-      <td>NaN</td>
-      <td>10.1101/102798</td>
-      <td>Metagenomic Sequencing Detects Respiratory Pat...</td>
-      <td>2017.0</td>
-      <td>2018-07-10</td>
-      <td>&lt;AUTHOR&gt;&lt;FULLNAME&gt;Langelier C&lt;LASTNAME&gt;Langeli...</td>
-      <td>NaN</td>
-      <td>NaN</td>
-      <td>NaN</td>
-      <td>{"pubType": ["Preprint"]}</td>
-      <td>NaN</td>
-      <td>NaN</td>
-      <td>1</td>
-      <td>N</td>
-      <td>N</td>
-      <td>13807</td>
-    </tr>
-    <tr>
-      <th>107593</th>
-      <td>5f69ea7d65a250f0edc692a5</td>
-      <td>NaN</td>
-      <td>NaN</td>
-      <td>10.1101/041558</td>
-      <td>Productive infection of field strains of avian...</td>
-      <td>2016.0</td>
-      <td>2018-07-10</td>
-      <td>&lt;AUTHOR&gt;&lt;FULLNAME&gt;Zhang Y&lt;FIRSTNAME&gt;Yueting&lt;LA...</td>
-      <td>NaN</td>
-      <td>NaN</td>
-      <td>NaN</td>
-      <td>{"pubType": ["Preprint"]}</td>
-      <td>NaN</td>
-      <td>NaN</td>
-      <td>0</td>
-      <td>N</td>
-      <td>N</td>
-      <td>13807</td>
-    </tr>
-    <tr>
-      <th>108500</th>
-      <td>5f69eac865a250f0edc69630</td>
-      <td>NaN</td>
-      <td>NaN</td>
-      <td>10.1101/099069</td>
-      <td>Epidemiological and ecological modelling revea...</td>
-      <td>2017.0</td>
-      <td>2018-07-10</td>
-      <td>&lt;AUTHOR&gt;&lt;FULLNAME&gt;Coughtrie AL&lt;FIRSTNAME&gt;Abiga...</td>
-      <td>NaN</td>
-      <td>NaN</td>
-      <td>NaN</td>
-      <td>{"pubType": ["Preprint"]}</td>
-      <td>NaN</td>
-      <td>NaN</td>
-      <td>0</td>
-      <td>N</td>
-      <td>N</td>
-      <td>13807</td>
-    </tr>
-    <tr>
-      <th>109186</th>
-      <td>5f69eaec65a250f0edc698de</td>
-      <td>NaN</td>
-      <td>NaN</td>
-      <td>10.7287/peerj.preprints.2351v1</td>
-      <td>The evidence of porcine hemagglutinating encep...</td>
-      <td>2016.0</td>
-      <td>2018-07-10</td>
-      <td>&lt;AUTHOR&gt;&lt;FULLNAME&gt;Li Z&lt;FIRSTNAME&gt;Zi&lt;LASTNAME&gt;L...</td>
-      <td>NaN</td>
-      <td>NaN</td>
-      <td>NaN</td>
-      <td>{"pubType": ["Preprint"]}</td>
-      <td>NaN</td>
-      <td>NaN</td>
-      <td>0</td>
-      <td>N</td>
-      <td>N</td>
-      <td>13807</td>
+      <td>113916</td>
     </tr>
   </tbody>
 </table>
@@ -5861,7 +4352,7 @@ covid_papers.groupby(&#39;source&#39;).apply(lambda df: df.iloc[-5:])</code></pr
 <pre class="python"><code># Python
 
 covid_papers.groupby([&#39;source&#39;,&#39;year_pub&#39;]).ngroups
-## 301</code></pre>
+## 113</code></pre>
 </div>
 <ul>
 <li>Get row number of observation by group</li>
@@ -5871,18 +4362,18 @@ covid_papers.groupby([&#39;source&#39;,&#39;year_pub&#39;]).ngroups
 
 covid_papers.groupby([&#39;source&#39;,&#39;year_pub&#39;]).size()
 ## source  year_pub
-## AGR     1987.0          2
-##         1991.0          1
-##         1993.0          1
-##         1994.0          1
-##         1995.0         10
+## MED     1830.0          1
+##         1832.0          1
+##         1833.0          1
+##         1836.0          3
+##         1842.0          2
 ##                     ...  
-## PPR     2016.0          6
-##         2017.0         15
-##         2018.0         24
-##         2019.0         34
-##         2020.0      13726
-## Length: 301, dtype: int64</code></pre>
+##         2017.0       3235
+##         2018.0       3277
+##         2019.0       3676
+##         2020.0      63760
+##         2021.0         95
+## Length: 113, dtype: int64</code></pre>
 </div>
 <ul>
 <li>Grouping sets (multiple by at once)</li>
@@ -5923,66 +4414,64 @@ covid_papers.groupby([&#39;source&#39;,&#39;year_pub&#39;]).agg({&#39;cited&#39;
   </thead>
   <tbody>
     <tr>
-      <th rowspan="5" valign="top">AGR</th>
-      <th>1987.0</th>
-      <td>0.500000</td>
+      <th rowspan="11" valign="top">MED</th>
+      <th>1830.0</th>
+      <td>0.000000</td>
+      <td>1</td>
+    </tr>
+    <tr>
+      <th>1832.0</th>
+      <td>0.000000</td>
+      <td>1</td>
+    </tr>
+    <tr>
+      <th>1833.0</th>
+      <td>0.000000</td>
+      <td>1</td>
+    </tr>
+    <tr>
+      <th>1836.0</th>
+      <td>0.000000</td>
+      <td>3</td>
+    </tr>
+    <tr>
+      <th>1842.0</th>
+      <td>0.000000</td>
       <td>2</td>
     </tr>
     <tr>
-      <th>1991.0</th>
-      <td>1.000000</td>
-      <td>1</td>
-    </tr>
-    <tr>
-      <th>1993.0</th>
-      <td>3.000000</td>
-      <td>1</td>
-    </tr>
-    <tr>
-      <th>1994.0</th>
-      <td>0.000000</td>
-      <td>1</td>
-    </tr>
-    <tr>
-      <th>1995.0</th>
-      <td>11.600000</td>
-      <td>10</td>
-    </tr>
-    <tr>
-      <th>...</th>
       <th>...</th>
       <td>...</td>
       <td>...</td>
-    </tr>
-    <tr>
-      <th rowspan="5" valign="top">PPR</th>
-      <th>2016.0</th>
-      <td>0.000000</td>
-      <td>6</td>
     </tr>
     <tr>
       <th>2017.0</th>
-      <td>0.533333</td>
-      <td>15</td>
+      <td>7.677898</td>
+      <td>3235</td>
     </tr>
     <tr>
       <th>2018.0</th>
-      <td>0.541667</td>
-      <td>24</td>
+      <td>5.225816</td>
+      <td>3277</td>
     </tr>
     <tr>
       <th>2019.0</th>
-      <td>0.147059</td>
-      <td>34</td>
+      <td>2.760065</td>
+      <td>3676</td>
     </tr>
     <tr>
       <th>2020.0</th>
-      <td>0.120866</td>
-      <td>13726</td>
+      <td>2.287641</td>
+      <td>63760</td>
+    </tr>
+    <tr>
+      <th>2021.0</th>
+      <td>0.021053</td>
+      <td>95</td>
     </tr>
   </tbody>
 </table>
-<p>301 rows × 2 columns</p>
+<p>113 rows × 2 columns</p>
 </div>
 </div>
 </div>
@@ -5997,8 +4486,8 @@ manipulation</h2>
 # Summarise several columns
 
 covid_papers.agg({var:func for var, func in zip([&#39;cited&#39;,&#39;year_pub&#39;],[&#39;mean&#39;]*2)})
-## cited          8.341434
-## year_pub    2015.348434
+## cited         10.883502
+## year_pub    2015.179641
 ## dtype: float64
 
 # Summarise several columns by group
@@ -6034,66 +4523,64 @@ covid_papers.groupby([&#39;source&#39;,&#39;year_pub&#39;]).agg({var:func for va
   </thead>
   <tbody>
     <tr>
-      <th rowspan="5" valign="top">AGR</th>
-      <th>1987.0</th>
-      <td>0.500000</td>
-      <td>1987.0</td>
-    </tr>
-    <tr>
-      <th>1991.0</th>
-      <td>1.000000</td>
-      <td>1991.0</td>
-    </tr>
-    <tr>
-      <th>1993.0</th>
-      <td>3.000000</td>
-      <td>1993.0</td>
-    </tr>
-    <tr>
-      <th>1994.0</th>
+      <th rowspan="11" valign="top">MED</th>
+      <th>1830.0</th>
       <td>0.000000</td>
-      <td>1994.0</td>
+      <td>1830.0</td>
     </tr>
     <tr>
-      <th>1995.0</th>
-      <td>11.600000</td>
-      <td>1995.0</td>
+      <th>1832.0</th>
+      <td>0.000000</td>
+      <td>1832.0</td>
+    </tr>
+    <tr>
+      <th>1833.0</th>
+      <td>0.000000</td>
+      <td>1833.0</td>
+    </tr>
+    <tr>
+      <th>1836.0</th>
+      <td>0.000000</td>
+      <td>1836.0</td>
+    </tr>
+    <tr>
+      <th>1842.0</th>
+      <td>0.000000</td>
+      <td>1842.0</td>
     </tr>
     <tr>
       <th>...</th>
-      <th>...</th>
       <td>...</td>
       <td>...</td>
-    </tr>
-    <tr>
-      <th rowspan="5" valign="top">PPR</th>
-      <th>2016.0</th>
-      <td>0.000000</td>
-      <td>2016.0</td>
     </tr>
     <tr>
       <th>2017.0</th>
-      <td>0.533333</td>
+      <td>7.677898</td>
       <td>2017.0</td>
     </tr>
     <tr>
       <th>2018.0</th>
-      <td>0.541667</td>
+      <td>5.225816</td>
       <td>2018.0</td>
     </tr>
     <tr>
       <th>2019.0</th>
-      <td>0.147059</td>
+      <td>2.760065</td>
       <td>2019.0</td>
     </tr>
     <tr>
       <th>2020.0</th>
-      <td>0.120866</td>
+      <td>2.287641</td>
       <td>2020.0</td>
+    </tr>
+    <tr>
+      <th>2021.0</th>
+      <td>0.021053</td>
+      <td>2021.0</td>
     </tr>
   </tbody>
 </table>
-<p>301 rows × 2 columns</p>
+<p>113 rows × 2 columns</p>
 </div>
 <pre class="python"><code>
 ## using patterns (regex)
@@ -6135,77 +4622,75 @@ covid_papers.groupby([&#39;source&#39;,&#39;year_pub&#39;]).agg({var:func for va
   </thead>
   <tbody>
     <tr>
-      <th rowspan="5" valign="top">AGR</th>
-      <th>1987.0</th>
+      <th rowspan="11" valign="top">MED</th>
+      <th>1830.0</th>
+      <td>1</td>
+      <td>1</td>
+      <td>1</td>
+    </tr>
+    <tr>
+      <th>1832.0</th>
+      <td>1</td>
+      <td>1</td>
+      <td>1</td>
+    </tr>
+    <tr>
+      <th>1833.0</th>
+      <td>1</td>
+      <td>1</td>
+      <td>1</td>
+    </tr>
+    <tr>
+      <th>1836.0</th>
+      <td>3</td>
+      <td>3</td>
+      <td>3</td>
+    </tr>
+    <tr>
+      <th>1842.0</th>
       <td>2</td>
-      <td>0</td>
-      <td>0</td>
-    </tr>
-    <tr>
-      <th>1991.0</th>
-      <td>1</td>
-      <td>0</td>
-      <td>0</td>
-    </tr>
-    <tr>
-      <th>1993.0</th>
-      <td>1</td>
-      <td>0</td>
-      <td>0</td>
-    </tr>
-    <tr>
-      <th>1994.0</th>
-      <td>1</td>
-      <td>0</td>
-      <td>0</td>
-    </tr>
-    <tr>
-      <th>1995.0</th>
-      <td>10</td>
-      <td>0</td>
-      <td>0</td>
+      <td>2</td>
+      <td>2</td>
     </tr>
     <tr>
       <th>...</th>
-      <th>...</th>
       <td>...</td>
       <td>...</td>
       <td>...</td>
-    </tr>
-    <tr>
-      <th rowspan="5" valign="top">PPR</th>
-      <th>2016.0</th>
-      <td>6</td>
-      <td>0</td>
-      <td>0</td>
     </tr>
     <tr>
       <th>2017.0</th>
-      <td>15</td>
-      <td>0</td>
-      <td>0</td>
+      <td>3235</td>
+      <td>3235</td>
+      <td>3064</td>
     </tr>
     <tr>
       <th>2018.0</th>
-      <td>24</td>
-      <td>0</td>
-      <td>0</td>
+      <td>3277</td>
+      <td>3277</td>
+      <td>3131</td>
     </tr>
     <tr>
       <th>2019.0</th>
-      <td>34</td>
-      <td>0</td>
-      <td>0</td>
+      <td>3676</td>
+      <td>3676</td>
+      <td>3515</td>
     </tr>
     <tr>
       <th>2020.0</th>
-      <td>13726</td>
-      <td>0</td>
-      <td>0</td>
+      <td>63760</td>
+      <td>63760</td>
+      <td>46073</td>
+    </tr>
+    <tr>
+      <th>2021.0</th>
+      <td>95</td>
+      <td>95</td>
+      <td>84</td>
     </tr>
   </tbody>
 </table>
-<p>301 rows × 3 columns</p>
+<p>113 rows × 3 columns</p>
 </div>
 <pre class="python"><code>
 # Summarise with more than one function by group
@@ -6240,48 +4725,8 @@ covid_papers.groupby([&#39;source&#39;]).agg({&#39;year_pub&#39;: &#39;mean&#39;
   </thead>
   <tbody>
     <tr>
-      <th>AGR</th>
-      <td>2003.371429</td>
-      <td>2.0</td>
-    </tr>
-    <tr>
-      <th>CBA</th>
-      <td>2004.014870</td>
-      <td>0.0</td>
-    </tr>
-    <tr>
-      <th>CTX</th>
-      <td>2001.333333</td>
-      <td>0.0</td>
-    </tr>
-    <tr>
-      <th>ETH</th>
-      <td>2004.666667</td>
-      <td>0.0</td>
-    </tr>
-    <tr>
-      <th>HIR</th>
-      <td>2004.000000</td>
-      <td>0.0</td>
-    </tr>
-    <tr>
       <th>MED</th>
-      <td>2015.179733</td>
-      <td>0.0</td>
-    </tr>
-    <tr>
-      <th>PAT</th>
-      <td>2005.511289</td>
-      <td>0.0</td>
-    </tr>
-    <tr>
-      <th>PMC</th>
-      <td>2013.610694</td>
-      <td>0.0</td>
-    </tr>
-    <tr>
-      <th>PPR</th>
-      <td>2019.988194</td>
+      <td>2015.179641</td>
       <td>0.0</td>
     </tr>
   </tbody>
@@ -6346,8 +4791,8 @@ covid_papers[[&#39;oa&#39;,&#39;has_data&#39;]].apply(lambda col: col.map(tobina
       <td>0</td>
     </tr>
     <tr>
-      <th>4</th>
-      <td>0</td>
+      <th>6</th>
+      <td>1</td>
       <td>0</td>
     </tr>
     <tr>
@@ -6382,7 +4827,7 @@ covid_papers[[&#39;oa&#39;,&#39;has_data&#39;]].apply(lambda col: col.map(tobina
     </tr>
   </tbody>
 </table>
-<p>148872 rows × 2 columns</p>
+<p>113916 rows × 2 columns</p>
 </div>
 <pre class="python"><code>
 # Modify several columns (keeping the others)
@@ -6434,8 +4879,8 @@ covid_papers[[&#39;oa&#39;,&#39;has_data&#39;]]</code></pre>
       <td>0</td>
     </tr>
     <tr>
-      <th>4</th>
-      <td>0</td>
+      <th>6</th>
+      <td>1</td>
       <td>0</td>
     </tr>
     <tr>
@@ -6470,7 +4915,7 @@ covid_papers[[&#39;oa&#39;,&#39;has_data&#39;]]</code></pre>
     </tr>
   </tbody>
 </table>
-<p>148872 rows × 2 columns</p>
+<p>113916 rows × 2 columns</p>
 </div>
 </div>
 <ul>
@@ -6483,7 +4928,7 @@ grp_size = covid_papers.groupby(&#39;year_pub&#39;).size().to_frame()
 grp_size.columns = [&#39;share_en&#39;]
 
 covid_papers.assign(is_en = np.where(covid_papers.language == &#39;eng&#39;,1,0),
-oa = tobinary).groupby(&#39;year_pub&#39;).agg(share_en= (&#39;is_en&#39;,sum)).div(grp_size).sort_values(&#39;share_en&#39;)</code></pre>
+oa = tobinary).groupby(&#39;year_pub&#39;).agg(share_en= (&#39;is_en&#39;,sum)).div(grp_size).sort_index(ascending = False).head(6)</code></pre>
 <div>
 <style scoped>
     .dataframe tbody tr th:only-of-type {
@@ -6511,52 +4956,31 @@ oa = tobinary).groupby(&#39;year_pub&#39;).agg(share_en= (&#39;is_en&#39;,sum)).
   </thead>
   <tbody>
     <tr>
-      <th>1956.0</th>
-      <td>0.666667</td>
-    </tr>
-    <tr>
-      <th>1964.0</th>
-      <td>0.750000</td>
-    </tr>
-    <tr>
-      <th>1966.0</th>
-      <td>0.750000</td>
-    </tr>
-    <tr>
-      <th>1967.0</th>
-      <td>0.785714</td>
+      <th>2021.0</th>
+      <td>0.989474</td>
     </tr>
     <tr>
       <th>2020.0</th>
-      <td>0.796331</td>
+      <td>0.955536</td>
     </tr>
     <tr>
-      <th>...</th>
-      <td>...</td>
+      <th>2019.0</th>
+      <td>0.989391</td>
     </tr>
     <tr>
-      <th>1935.0</th>
-      <td>1.000000</td>
+      <th>2018.0</th>
+      <td>0.985352</td>
     </tr>
     <tr>
-      <th>1968.0</th>
-      <td>1.000000</td>
+      <th>2017.0</th>
+      <td>0.985162</td>
     </tr>
     <tr>
-      <th>1936.0</th>
-      <td>1.000000</td>
-    </tr>
-    <tr>
-      <th>1965.0</th>
-      <td>1.000000</td>
-    </tr>
-    <tr>
-      <th>1820.0</th>
-      <td>1.000000</td>
+      <th>2016.0</th>
+      <td>0.977549</td>
     </tr>
   </tbody>
 </table>
-<p>137 rows × 1 columns</p>
 </div>
 </div>
 </div>
@@ -6648,7 +5072,7 @@ pubtype_cp</code></pre>
       <td>0</td>
       <td>0</td>
       <td>1</td>
-      <td>113919</td>
+      <td>113916</td>
     </tr>
     <tr>
       <th>0</th>
@@ -6670,7 +5094,7 @@ pubtype_cp</code></pre>
       <td>0</td>
       <td>0</td>
       <td>1</td>
-      <td>113919</td>
+      <td>113916</td>
     </tr>
     <tr>
       <th>0</th>
@@ -6692,7 +5116,7 @@ pubtype_cp</code></pre>
       <td>0</td>
       <td>0</td>
       <td>1</td>
-      <td>113919</td>
+      <td>113916</td>
     </tr>
     <tr>
       <th>1</th>
@@ -6714,7 +5138,7 @@ pubtype_cp</code></pre>
       <td>61</td>
       <td>0</td>
       <td>1</td>
-      <td>113919</td>
+      <td>113916</td>
     </tr>
     <tr>
       <th>1</th>
@@ -6736,7 +5160,7 @@ pubtype_cp</code></pre>
       <td>61</td>
       <td>0</td>
       <td>1</td>
-      <td>113919</td>
+      <td>113916</td>
     </tr>
     <tr>
       <th>...</th>
@@ -6780,7 +5204,7 @@ pubtype_cp</code></pre>
       <td>0</td>
       <td>0</td>
       <td>1</td>
-      <td>113919</td>
+      <td>113916</td>
     </tr>
     <tr>
       <th>148914</th>
@@ -6802,7 +5226,7 @@ pubtype_cp</code></pre>
       <td>0</td>
       <td>0</td>
       <td>1</td>
-      <td>113919</td>
+      <td>113916</td>
     </tr>
     <tr>
       <th>148914</th>
@@ -6824,7 +5248,7 @@ pubtype_cp</code></pre>
       <td>0</td>
       <td>0</td>
       <td>1</td>
-      <td>113919</td>
+      <td>113916</td>
     </tr>
     <tr>
       <th>148915</th>
@@ -6846,7 +5270,7 @@ pubtype_cp</code></pre>
       <td>0</td>
       <td>0</td>
       <td>1</td>
-      <td>113919</td>
+      <td>113916</td>
     </tr>
     <tr>
       <th>148915</th>
@@ -6868,11 +5292,11 @@ pubtype_cp</code></pre>
       <td>0</td>
       <td>0</td>
       <td>1</td>
-      <td>113919</td>
+      <td>113916</td>
     </tr>
   </tbody>
 </table>
-<p>308408 rows × 19 columns</p>
+<p>258368 rows × 19 columns</p>
 </div>
 <pre class="python"><code>
 pubtype_cp =  pubtype_cp[[&#39;V2&#39;,&#39;pubtype&#39;]].groupby([&#39;V2&#39;,&#39;pubtype&#39;]).size().to_frame(&#39;n&#39;).reset_index()
@@ -6962,7 +5386,7 @@ pubtype_cp_i</code></pre>
     </tr>
   </tbody>
 </table>
-<p>258374 rows × 1 columns</p>
+<p>258368 rows × 1 columns</p>
 </div>
 </div>
 <div id="cast-data-from-long-to-wide" class="section level2"
@@ -8092,7 +6516,7 @@ pubtype_cp_i.unstack().fillna(0)</code></pre>
     </tr>
   </tbody>
 </table>
-<p>113919 rows × 118 columns</p>
+<p>113916 rows × 118 columns</p>
 </div>
 <pre class="python"><code>casted_pubtype_cp = pubtype_cp.pivot(index=&quot;V2&quot;, columns=&quot;pubtype&quot;, values=&quot;n&quot;).fillna(0)
 
@@ -9209,7 +7633,7 @@ casted_pubtype_cp</code></pre>
     </tr>
   </tbody>
 </table>
-<p>113919 rows × 118 columns</p>
+<p>113916 rows × 118 columns</p>
 </div>
 </div>
 </div>
@@ -9233,7 +7657,7 @@ casted_pubtype_cp.stack()
 ##             retraction                 0.0
 ##             review-article             0.0
 ##             systematic-review          0.0
-## Length: 13442442, dtype: float64
+## Length: 13442088, dtype: float64
 
 
 casted_pubtype_cp.stack().to_frame(&#39;n&#39;).reset_index()</code></pre>
@@ -9298,38 +7722,38 @@ casted_pubtype_cp.stack().to_frame(&#39;n&#39;).reset_index()</code></pre>
       <td>...</td>
     </tr>
     <tr>
-      <th>13442437</th>
+      <th>13442083</th>
       <td>32931162.0</td>
       <td>report</td>
       <td>0.0</td>
     </tr>
     <tr>
-      <th>13442438</th>
+      <th>13442084</th>
       <td>32931162.0</td>
       <td>research-article</td>
       <td>0.0</td>
     </tr>
     <tr>
-      <th>13442439</th>
+      <th>13442085</th>
       <td>32931162.0</td>
       <td>retraction</td>
       <td>0.0</td>
     </tr>
     <tr>
-      <th>13442440</th>
+      <th>13442086</th>
       <td>32931162.0</td>
       <td>review-article</td>
       <td>0.0</td>
     </tr>
     <tr>
-      <th>13442441</th>
+      <th>13442087</th>
       <td>32931162.0</td>
       <td>systematic-review</td>
       <td>0.0</td>
     </tr>
   </tbody>
 </table>
-<p>13442442 rows × 3 columns</p>
+<p>13442088 rows × 3 columns</p>
 </div>
 </div>
 </div>
@@ -9398,10 +7822,10 @@ covid_papers[[&#39;doi&#39;,&#39;doi1&#39;,&#39;doi2&#39;]]</code></pre>
       <td>j.ijsu.2020.07.032</td>
     </tr>
     <tr>
-      <th>4</th>
-      <td>10.20944/preprints202008.0312.v1</td>
-      <td>10.20944</td>
-      <td>preprints202008.0312.v1</td>
+      <th>6</th>
+      <td>10.1002/jcp.29785</td>
+      <td>10.1002</td>
+      <td>jcp.29785</td>
     </tr>
     <tr>
       <th>...</th>
@@ -9441,7 +7865,7 @@ covid_papers[[&#39;doi&#39;,&#39;doi1&#39;,&#39;doi2&#39;]]</code></pre>
     </tr>
   </tbody>
 </table>
-<p>148872 rows × 3 columns</p>
+<p>113916 rows × 3 columns</p>
 </div>
 <pre class="python"><code>
 covid_papers.doi.str.split(&#39;/&#39;).explode()
@@ -9456,7 +7880,7 @@ covid_papers.doi.str.split(&#39;/&#39;).explode()
 ## 148913                      NaN
 ## 148914                      NaN
 ## 148915                      NaN
-## Name: doi, Length: 279799, dtype: str</code></pre>
+## Name: doi, Length: 227422, dtype: str</code></pre>
 </div>
 </div>
 </div>

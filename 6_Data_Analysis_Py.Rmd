@@ -124,7 +124,8 @@ covid_papers[covid_papers.title.isin(["Deep convolutional approaches for the ana
 covid_papers[covid_papers.year_pub == 2018 & covid_papers.title.isin(["Deep convolutional approaches for the analysis of Covid-19 using chest X-Ray images from portable devices",
                                "Evaluating the effect of city lock-down on controlling COVID-19 propagation through deep learning and network science models."])]
                                
-covid_papers = covid_papers.dropna(subset = ['title'])
+# same as na.omit in R: drop missing and blank titles
+covid_papers = covid_papers[covid_papers.title.str.strip() != ''].dropna(subset = ['title'])
 covid_papers[covid_papers.title.str.contains('deep learning')][:5]
 
 covid_papers.drop_duplicates()
@@ -190,6 +191,8 @@ covid_papers.title.map(lambda x: str(x).lower())
 
 ```{python,echo = T,collapse = TRUE}
 # Python
+# same as filter(pmid != 'null') in R (pmid was renamed V2)
+covid_papers = covid_papers.dropna(subset = ['V2'])
 
 covid_papers.groupby('year_pub').language.nunique()
 # By several groups
@@ -353,7 +356,7 @@ grp_size = covid_papers.groupby('year_pub').size().to_frame()
 grp_size.columns = ['share_en']
 
 covid_papers.assign(is_en = np.where(covid_papers.language == 'eng',1,0),
-oa = tobinary).groupby('year_pub').agg(share_en= ('is_en',sum)).div(grp_size).sort_values('share_en')
+oa = tobinary).groupby('year_pub').agg(share_en= ('is_en',sum)).div(grp_size).sort_index(ascending = False).head(6)
 
 ```
 
